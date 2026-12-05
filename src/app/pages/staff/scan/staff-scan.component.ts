@@ -6,9 +6,18 @@ import {timeout} from "rxjs/operators";
 import {AccountService} from "~/app/shared/account/account.service";
 import {ScanService} from "~/app/shared/scan/scan.service";
 import {Account, EventConfiguration} from "~/app/shared/account/account";
-import {SuccessStatuses, TicketAndCheckInResult, UnexpectedError} from "~/app/shared/scan/scan-common";
+import {TicketAndCheckInResult, UnexpectedError} from "~/app/shared/scan/scan-common";
 import {VibrateService} from "~/app/shared/notification/vibrate.service";
-import {initialStaffPanelState, StaffPanelEvent, StaffPanelState, staffPanelReducer} from "~/app/scanner/logic/staff-panel-state";
+import {
+    CheckedInEntry,
+    initialStaffPanelState,
+    isSuccess,
+    previousScans,
+    StaffPanelEvent,
+    StaffPanelState,
+    staffPanelReducer
+} from "~/app/scanner/logic/staff-panel-state";
+import {SplitDirection} from "~/app/scanner/logic/split-direction";
 import {appBarClassName} from "~/app/utils/systemUtils";
 
 /** a check-in that takes longer is reported as an error, so scanning can resume */
@@ -19,6 +28,7 @@ const CHECK_IN_TIMEOUT_MS = 15_000;
     selector: "staff-scan",
     providers: [AccountService, ScanService],
     templateUrl: "./staff-scan.html",
+    styleUrls: ["./staff-scan.scss"],
     standalone: false,
     changeDetection: ChangeDetectionStrategy.Eager,
 })
@@ -27,6 +37,10 @@ export class StaffScanComponent implements OnInit, OnDestroy {
     account: Account;
     event: EventConfiguration;
     state: StaffPanelState = initialStaffPanelState;
+    /** camera and panel side by side (tablets in landscape): the previous scans get their own scrollable column */
+    expanded = false;
+    /** successful check-ins before the current one */
+    previous: CheckedInEntry[] = [];
     private request?: Subscription;
 
     constructor(private route: ActivatedRoute,
@@ -51,6 +65,11 @@ export class StaffScanComponent implements OnInit, OnDestroy {
 
     onBackTap(): void {
         this.routerExtensions.back();
+    }
+
+    onDirectionChange(direction: SplitDirection): void {
+        this.expanded = direction === "columns";
+        this.previous = previousScans(this.state, this.expanded);
     }
 
     onScanned(code: string): void {
@@ -82,7 +101,7 @@ export class StaffScanComponent implements OnInit, OnDestroy {
     private completed(result: TicketAndCheckInResult): void {
         this.ngZone.run(() => {
             this.dispatch({type: "checkInCompleted", result});
-            if (SuccessStatuses.indexOf(result?.result?.status) > -1) {
+            if (isSuccess(result)) {
                 this.vibrateService.success();
             } else {
                 this.vibrateService.error();
@@ -92,6 +111,7 @@ export class StaffScanComponent implements OnInit, OnDestroy {
 
     private dispatch(event: StaffPanelEvent): void {
         this.state = staffPanelReducer(this.state, event);
+        this.previous = previousScans(this.state, this.expanded);
     }
 
     protected readonly appBarClassName = appBarClassName;

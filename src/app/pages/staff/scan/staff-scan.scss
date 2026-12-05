@@ -1,0 +1,66 @@
+@import "../../../../variables";
+
+.scan-history {
+  padding: 4 8 8 8;
+}
+
+.scan-history-title {
+  font-size: 13;
+  padding: 8 4;
+  opacity: 0.7;
+}
+
+/* compact, single-line rows: the left border carries the configured category colour */
+.scan-history-entry {
+  margin-top: 4;
+  padding: 6 10;
+  border-left-width: 6;
+  border-left-color: #adb5bd;
+  border-radius: 2;
+  background-color: rgba(128, 128, 128, 0.12);
+}
+
+.scan-history-empty {
+  font-size: 13;
+  padding: 0 4;
+  opacity: 0.6;
+}
+
+.scan-history-name {
+  font-size: 15;
+  font-weight: bold;
+}
+
+.scan-history-category {
+  font-size: 13;
+  margin-left: 8;
+  opacity: 0.75;
+}
+
+@mixin history-color($name, $color) {
+  .scan-history-#{$name} {
+    border-left-color: $color;
+  }
+}
+
+@include history-color('primary', $alfio-primary);
+@include history-color('success', $success);
+@include history-color('danger', $error);
+@include history-color('warning', $warning);
+@include history-color('purple', $alfio-purple);
+@include history-color('info', $info);
+@include history-color('dark', $background-dark);
+@include history-color('light', #dee2e6);
+@include history-color('secondary', $grey-background);
+@include history-color('none', #adb5bd);
+
+:host-context(.ns-dark) {
+  .scan-history-primary { border-left-color: $alfio-primary-dark; }
+  .scan-history-success { border-left-color: $success-dark; }
+  .scan-history-danger { border-left-color: $error-dark; }
+  .scan-history-warning { border-left-color: $warning-dark; }
+  .scan-history-purple { border-left-color: $alfio-purple-dark; }
+  .scan-history-info { border-left-color: $info-dark; }
+  /* the dark category colour would vanish on the dark background */
+  .scan-history-dark { border-left-color: #6c757d; }
+}

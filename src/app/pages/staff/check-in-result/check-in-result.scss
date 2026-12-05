@@ -15,9 +15,6 @@
 
     &-#{$name}{
         background: $lightFinalColor;
-        border-color: $background-dark;
-        border-width: $border-width;
-        border-radius: $border-radius-sm;
     }
 
     &-#{$name} Label {
@@ -26,6 +23,11 @@
 
     &-#{$name} Label.icon {
         color: $iconColor;
+    }
+
+    // separators follow the text colour, the theme's one is meant for a neutral background
+    &-#{$name} .hr {
+        border-color: rgba($textColor, 0.5);
     }
 
     &-#{$name} Button {
@@ -40,6 +42,10 @@
         color: $textColor;
     }
 
+    :host-context(.ns-dark) &-#{$name} .hr {
+        border-color: rgba($textColor, 0.5);
+    }
+
     :host-context(.ns-dark) &-#{$name} Button {
         color: $buttonText;
         background-color: $buttonBackground;
@@ -47,9 +53,6 @@
 
     :host-context(.ns-dark) &-#{$name} {
         background: $darkFinalColor;
-        border-color: $background;
-        border-width: $border-width;
-        border-radius: $border-radius-sm;
     }
 }
 
@@ -105,6 +108,21 @@
 
 .bg-danger Label {
     color: $white !important;
+}
+
+.bg-danger .hr {
+    border-color: rgba($white, 0.6);
+}
+
+// same colour as the warning text, in light and dark mode
+.bg-warning .hr {
+    :host-context(.ns-dark) & {
+        border-color: rgba($background-dark, 0.5);
+    }
+
+    :host-context(.ns-light) & {
+        border-color: rgba($primary, 0.5);
+    }
 }
 
 .bg-danger Button {

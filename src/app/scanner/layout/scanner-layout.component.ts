@@ -9,7 +9,7 @@ type PermissionState = "checking" | "granted" | "denied";
 
 /**
  * Camera (60%) and a panel (40%, the projected content), stacked in rows when the available
- * area is taller than wide and side by side otherwise. Keeps the screen awake while shown.
+ * area is taller than wide and side by side otherwise (widths adjustable with `sideBySideColumns`). Keeps the screen awake while shown.
  */
 @Component({
     selector: "scanner-layout",
@@ -23,7 +23,11 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     /** while paused the camera stays on, but no code is reported */
     @Input() paused = false;
     @Input() cooldownMs = DEFAULT_COOLDOWN_MS;
+    /** camera and panel widths when side by side; a page with a wide panel can give the camera less */
+    @Input() sideBySideColumns = "6*, 4*";
     @Output() scanned = new EventEmitter<string>();
+    /** "columns" when camera and panel are side by side: phones are locked to portrait, so only on tablets */
+    @Output() directionChange = new EventEmitter<SplitDirection>();
 
     permission: PermissionState = "checking";
     direction: SplitDirection = "rows";
@@ -53,7 +57,7 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     }
 
     get columns(): string {
-        return this.direction === "rows" ? "*" : "6*, 4*";
+        return this.direction === "rows" ? "*" : this.sideBySideColumns;
     }
 
     /** Material Design Iconic Font: flash / flash-off */
@@ -74,6 +78,7 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
         const direction = splitDirection(size.width, size.height);
         if (direction !== this.direction) {
             this.direction = direction;
+            this.directionChange.emit(direction);
         }
     }
 

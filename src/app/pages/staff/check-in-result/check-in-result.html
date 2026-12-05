@@ -1,8 +1,7 @@
-<GridLayout rows="*, auto" class="p-10"
-            [class.bg-danger]="isStatusError()" [class.bg-warning]="isStatusMustPay() || isStatusWarning()">
+<GridLayout rows="*, auto" class="p-10" [ngClass]="containerClass">
     <ScrollView row="0">
-        <StackLayout [ngClass]="boxClass" class="p-10" verticalAlignment="center">
-            <Label class="icon text-center" [ngClass]="{'icon-3x': hasAdditionalFields, 'icon-4x': !hasAdditionalFields}" [text]="statusIcon"></Label>
+        <StackLayout class="p-10" verticalAlignment="center">
+            <Label class="icon text-center" [ngClass]="iconClass" [text]="statusIcon"></Label>
 
             @if (!isStatusSuccess() || ticket == null) {
                 <Label [text]="message" class="h2 text-center m-t-10" textWrap="true"></Label>

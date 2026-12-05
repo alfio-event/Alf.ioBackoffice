@@ -20,6 +20,8 @@ import {
 export class CheckInResultComponent {
 
     @Input() result: TicketAndCheckInResult;
+    /** little room available (the panel also lists previous scans): use a smaller icon */
+    @Input() compact = false;
     @Output() confirmPayment = new EventEmitter<void>();
     @Output() dismiss = new EventEmitter<void>();
 
@@ -51,8 +53,19 @@ export class CheckInResultComponent {
         return String.fromCharCode(code);
     }
 
-    get boxClass(): string {
-        return this.isStatusSuccess() ? "ck-animate ck-" + (this.result.boxColor || "none") : "";
+    /** the whole result area takes the colour of the outcome: the configured category colour on success */
+    get containerClass(): string {
+        if (this.isStatusSuccess()) {
+            return "ck-animate ck-" + (this.result.boxColor || "none");
+        }
+        return this.isStatusError() ? "bg-danger" : "bg-warning";
+    }
+
+    get iconClass(): string {
+        if (this.compact) {
+            return "icon-2x";
+        }
+        return this.hasAdditionalFields ? "icon-3x" : "icon-4x";
     }
 
     get additionalServicesInfo(): Array<AdditionalServiceInfo> {
