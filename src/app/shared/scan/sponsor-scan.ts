@@ -84,3 +84,11 @@ export function getPendingEventDataForSponsor(account: Account, storageService: 
   }
   return [];
 }
+
+/** The ticket code within a badge QR code that may carry extra info after `infoSeparator`. */
+export function cleanSponsorScan(code: string, labelLayout?: LabelLayout): string {
+    if (labelLayout?.qrCode?.infoSeparator != null) {
+        return code.split(labelLayout.qrCode.infoSeparator)[0];
+    }
+    return code;
+}

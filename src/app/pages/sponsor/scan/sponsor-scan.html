@@ -1,0 +1,30 @@
+<ActionBar class="nt-action-bar" [title]="event?.name" [ngClass]="appBarClassName()">
+    <NavigationButton *ifAndroid icon="res://ic_arrow_back_white" (tap)="onBackTap()" text="Back"></NavigationButton>
+    <NavigationButton *ifIos (tap)="onBackTap()" text="Back"></NavigationButton>
+</ActionBar>
+
+<scanner-layout [paused]="waitingForLabelLayout" (scanned)="onScanned($event)">
+    <GridLayout rows="auto, *">
+        @if (state.latest; as latest) {
+            <StackLayout row="0" class="sponsor-scan-latest" [ngClass]="outcomeClass(latest)">
+                <Label class="h2 text-center" [text]="describe(latest)"></Label>
+                <Label class="text-center" [text]="latest.code"></Label>
+            </StackLayout>
+            <ScrollView row="1">
+                <StackLayout>
+                    @for (entry of state.recent; track entry.at) {
+                        <GridLayout columns="*, auto" class="sponsor-scan-entry">
+                            <Label col="0" [text]="entry.code"></Label>
+                            <Label col="1" [text]="describe(entry)" [ngClass]="outcomeClass(entry) + '-text'"></Label>
+                        </GridLayout>
+                    }
+                </StackLayout>
+            </ScrollView>
+        } @else {
+            <StackLayout row="0" rowSpan="2" class="p-20" verticalAlignment="center">
+                <Label class="h2 text-center" textWrap="true" text="Scan the QR code on the badge"></Label>
+                <Label class="body text-center" textWrap="true" text="Every scan appears here. You can keep scanning."></Label>
+            </StackLayout>
+        }
+    </GridLayout>
+</scanner-layout>

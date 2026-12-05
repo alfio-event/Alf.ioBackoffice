@@ -58,3 +58,4 @@ App_Resources/Android/keys/keystore.properties
 # Ruby / Bundler
 .bundle/
 vendor/bundle/
+docs/

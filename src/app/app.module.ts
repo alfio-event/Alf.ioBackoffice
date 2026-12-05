@@ -12,7 +12,6 @@ import { AccountModule } from "./shared/account/account.module";
 import { AppComponent } from "./app.component";
 import { routes, navigatableComponents } from "./app.routing";
 import { CurrencyPipe } from "@angular/common";
-import { BarcodeScanner } from "@nstudio/nativescript-barcodescanner";
 import { StatisticsModule } from './shared/statistics/statistics.module';
 import { CheckInStatsComponent } from './pages/checkin-stats/checkin-stats.component';
 import { StorageModule } from './shared/storage/storage.module';
@@ -27,10 +26,9 @@ import { SearchAttendeesResultComponent } from './pages/staff/search-attendees/s
 import { AttendeeDetailComponent } from "~/app/pages/staff/attendee-detail/attendee-detail.component";
 import { PullToRefresh } from "@nativescript-community/ui-pulltorefresh";
 import {NativeScriptUIListViewModule} from "nativescript-ui-listview/angular";
-
-export function createBarcodeScanner() {
-    return new BarcodeScanner();
-}
+import { ScannerModule } from "./scanner/scanner.module";
+import { AccountScanComponent } from "./pages/account-selection/account-scan.component";
+import { CheckInResultComponent } from "./pages/staff/check-in-result/check-in-result.component";
 
 registerElement("PullToRefresh", () => PullToRefresh);
 
@@ -48,7 +46,8 @@ registerElement("PullToRefresh", () => PullToRefresh);
         AccountModule,
         StatisticsModule,
         StorageModule,
-        SponsorModule
+        SponsorModule,
+        ScannerModule
     ],
     declarations: [
         AppComponent,
@@ -59,11 +58,12 @@ registerElement("PullToRefresh", () => PullToRefresh);
         SponsorScanBadgeComponent,
         SearchAttendeesResultComponent,
         AttendeeDetailComponent,
+        AccountScanComponent,
+        CheckInResultComponent,
         ...navigatableComponents
     ],
     providers: [
         CurrencyPipe,
-        { provide: BarcodeScanner, useFactory: (createBarcodeScanner) },
         VibrateService,
         FeedbackService,
         OrientationService

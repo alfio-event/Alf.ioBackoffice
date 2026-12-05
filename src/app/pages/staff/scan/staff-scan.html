@@ -1,0 +1,19 @@
+<ActionBar class="nt-action-bar" [title]="event?.name" [ngClass]="appBarClassName()">
+    <NavigationButton *ifAndroid icon="res://ic_arrow_back_white" (tap)="onBackTap()" text="Back"></NavigationButton>
+    <NavigationButton *ifIos (tap)="onBackTap()" text="Back"></NavigationButton>
+</ActionBar>
+
+<scanner-layout [paused]="!state.scanning" (scanned)="onScanned($event)">
+    <GridLayout>
+        @if (state.checkingIn) {
+            <ActivityIndicator busy="true" horizontalAlignment="center" verticalAlignment="center"></ActivityIndicator>
+        } @else if (state.result) {
+            <check-in-result [result]="state.result" (confirmPayment)="confirmPayment()" (dismiss)="dismiss()"></check-in-result>
+        } @else {
+            <StackLayout class="p-20" verticalAlignment="center">
+                <Label class="h2 text-center" textWrap="true" text="Scan the QR code on the ticket"></Label>
+                <Label class="body text-center" textWrap="true" text="The result appears here, then you can scan the next ticket."></Label>
+            </StackLayout>
+        }
+    </GridLayout>
+</scanner-layout>

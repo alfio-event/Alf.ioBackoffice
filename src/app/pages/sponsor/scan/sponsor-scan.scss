@@ -1,0 +1,43 @@
+@import "../../../../variables";
+
+.sponsor-scan-latest {
+  padding: 16;
+
+  Label {
+    color: $white;
+  }
+}
+
+.sponsor-scan-ok {
+  background-color: $success;
+}
+
+.sponsor-scan-duplicate {
+  background-color: $warning;
+
+  Label {
+    color: $primary;
+  }
+}
+
+.sponsor-scan-invalid {
+  background-color: $error;
+}
+
+.sponsor-scan-entry {
+  padding: 8 16;
+  border-bottom-width: 1;
+  border-bottom-color: rgba(128, 128, 128, 0.3);
+}
+
+.sponsor-scan-ok-text {
+  color: $success;
+}
+
+.sponsor-scan-duplicate-text {
+  color: $warning-dark;
+}
+
+.sponsor-scan-invalid-text {
+  color: $error;
+}

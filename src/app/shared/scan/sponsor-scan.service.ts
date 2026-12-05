@@ -31,6 +31,12 @@ export class SponsorScanService  {
   constructor(private http: HttpClient, private storage: StorageService) {
   }
 
+  /** The label layout saved by the last successful loadLabelLayout, if any. */
+  public savedLabelLayout(eventKey: string, account: Account): LabelLayout | null {
+      const json = this.storage.getOrDefault('ALFIO_LABEL_LAYOUT_' + eventKey + account.getKey());
+      return json != null ? JSON.parse(json) as LabelLayout : null;
+  }
+
   public loadLabelLayout(eventKey: string, account: Account): Observable<LabelLayout> {
       return this.http.get<LabelLayout>(`${account.url}/admin/api/check-in/${eventKey}/label-layout`, {
         headers: authorization(account.apiKey),
