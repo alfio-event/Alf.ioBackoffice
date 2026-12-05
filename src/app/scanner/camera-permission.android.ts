@@ -22,8 +22,8 @@ export function requestCameraPermission(): Promise<boolean> {
                 return;
             }
             Application.android.off(AndroidApplication.activityRequestPermissionsEvent, onResult);
-            const index = args.permissions.indexOf(CAMERA);
-            resolve(index >= 0 && args.grantResults[index] === android.content.pm.PackageManager.PERMISSION_GRANTED);
+            // the request is answered: ask the system for the current state instead of reading the native result arrays
+            resolve(hasCameraPermission());
         };
         Application.android.on(AndroidApplication.activityRequestPermissionsEvent, onResult);
         // once denied permanently, Android answers immediately with "denied"
