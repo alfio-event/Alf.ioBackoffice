@@ -1,43 +1,40 @@
 @import "../../../../variables";
 
-.sponsor-scan-latest {
-  padding: 16;
-
-  Label {
-    color: $white;
-  }
-}
-
-.sponsor-scan-ok {
-  background-color: $success;
-}
-
-.sponsor-scan-duplicate {
-  background-color: $warning;
-
-  Label {
-    color: $primary;
-  }
-}
-
-.sponsor-scan-invalid {
-  background-color: $error;
-}
-
-.sponsor-scan-entry {
+.sponsor-scan-status {
   padding: 8 16;
-  border-bottom-width: 1;
-  border-bottom-color: rgba(128, 128, 128, 0.3);
+  font-weight: bold;
+  text-align: center;
 }
 
-.sponsor-scan-ok-text {
-  color: $success;
+.sponsor-scan-status-ok {
+  background-color: $success;
+  color: $white;
 }
 
-.sponsor-scan-duplicate-text {
-  color: $warning-dark;
+.sponsor-scan-status-duplicate {
+  background-color: $warning;
+  color: $primary;
 }
 
-.sponsor-scan-invalid-text {
-  color: $error;
+.sponsor-scan-status-invalid {
+  background-color: $error;
+  color: $white;
+}
+
+.sponsor-scan-row {
+  // same size as the latest row, so marking a scan doesn't move the list
+  border-width: 3;
+  border-color: transparent;
+}
+
+.sponsor-scan-row-latest {
+  border-radius: 6;
+}
+
+.sponsor-scan-row-ok {
+  border-color: $success;
+}
+
+.sponsor-scan-row-duplicate {
+  border-color: $warning;
 }

@@ -4,27 +4,21 @@
 </ActionBar>
 
 <scanner-layout [paused]="waitingForLabelLayout" (scanned)="onScanned($event)">
-    <GridLayout rows="auto, *">
-        @if (state.latest; as latest) {
-            <StackLayout row="0" class="sponsor-scan-latest" [ngClass]="outcomeClass(latest)">
-                <Label class="h2 text-center" [text]="describe(latest)"></Label>
-                <Label class="text-center" [text]="latest.code"></Label>
-            </StackLayout>
-            <ScrollView row="1">
-                <StackLayout>
-                    @for (entry of state.recent; track entry.at) {
-                        <GridLayout columns="*, auto" class="sponsor-scan-entry">
-                            <Label col="0" [text]="entry.code"></Label>
-                            <Label col="1" [text]="describe(entry)" [ngClass]="outcomeClass(entry) + '-text'"></Label>
-                        </GridLayout>
-                    }
-                </StackLayout>
-            </ScrollView>
-        } @else {
-            <StackLayout row="0" rowSpan="2" class="p-20" verticalAlignment="center">
-                <Label class="h2 text-center" textWrap="true" text="Scan the QR code on the badge"></Label>
-                <Label class="body text-center" textWrap="true" text="Every scan appears here. You can keep scanning."></Label>
-            </StackLayout>
-        }
-    </GridLayout>
+    @if (state.latest || scans.length > 0) {
+        <GridLayout rows="auto, *">
+            <Label row="0" class="sponsor-scan-status" [ngClass]="'sponsor-scan-status-' + status.kind" [text]="status.text"></Label>
+            <ListView row="1" #scanList [items]="scans" class="list-group" (itemTap)="select($event)">
+                <ng-template let-item="item">
+                    <GridLayout [ngClass]="rowClass(item)">
+                        <sponsor-scan-badge [item]="item"></sponsor-scan-badge>
+                    </GridLayout>
+                </ng-template>
+            </ListView>
+        </GridLayout>
+    } @else {
+        <StackLayout class="p-20" verticalAlignment="center">
+            <Label class="h2 text-center" textWrap="true" text="Scan the QR code on the badge"></Label>
+            <Label class="body text-center" textWrap="true" text="Every scan appears here. You can keep scanning."></Label>
+        </StackLayout>
+    }
 </scanner-layout>
