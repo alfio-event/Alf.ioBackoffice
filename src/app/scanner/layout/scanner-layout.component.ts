@@ -9,7 +9,7 @@ type PermissionState = "checking" | "granted" | "denied";
 
 /**
  * Camera (60%) and a panel (40%, the projected content), stacked in rows when the available
- * area is taller than wide and side by side otherwise (widths adjustable with `sideBySideColumns`). Keeps the screen awake while shown.
+ * area is taller than wide and side by side otherwise (sizes adjustable with `stackedRows` / `sideBySideColumns`). Keeps the screen awake while shown.
  */
 @Component({
     selector: "scanner-layout",
@@ -25,6 +25,8 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     @Input() cooldownMs = DEFAULT_COOLDOWN_MS;
     /** camera and panel widths when side by side; a page with a wide panel can give the camera less */
     @Input() sideBySideColumns = "6*, 4*";
+    /** camera and panel heights when stacked; a page can give the panel more when its content needs it */
+    @Input() stackedRows = "6*, 4*";
     @Output() scanned = new EventEmitter<string>();
     /** "columns" when camera and panel are side by side: phones are locked to portrait, so only on tablets */
     @Output() directionChange = new EventEmitter<SplitDirection>();
@@ -53,7 +55,7 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     }
 
     get rows(): string {
-        return this.direction === "rows" ? "6*, 4*" : "*";
+        return this.direction === "rows" ? this.stackedRows : "*";
     }
 
     get columns(): string {

@@ -1,38 +1,63 @@
-<GridLayout rows="*, auto" class="p-10" [ngClass]="containerClass">
-    <ScrollView row="0">
-        <StackLayout class="p-10" verticalAlignment="center">
-            <Label class="icon text-center" [ngClass]="iconClass" [text]="statusIcon"></Label>
+<GridLayout rows="*, auto" [class.p-10]="!compact" [class.p-5]="compact" [ngClass]="containerClass">
+    <ScrollView #viewport row="0" (layoutChanged)="reportFit()">
+        <StackLayout #content [class.p-10]="!compact" [class.p-5]="compact" verticalAlignment="center" (layoutChanged)="reportFit()">
+            @if (compact) {
+                <!-- little height available: icon on the left of the text, the two centred together;
+                     text too wide for that gets the whole width instead, so it wraps -->
+                <GridLayout [columns]="wrapText ? 'auto, *' : 'auto, auto'" [horizontalAlignment]="wrapText ? 'stretch' : 'center'"
+                            (layoutChanged)="onHeaderLayoutChanged($event)">
+                    <Label col="0" class="icon icon-2x m-r-15" verticalAlignment="center" [text]="statusIcon"></Label>
+                    <StackLayout col="1" verticalAlignment="center">
+                        @if (!isStatusSuccess() || ticket == null) {
+                            <!-- what went wrong and who it is about are equally important -->
+                            <Label [text]="message" class="h2 strong" textWrap="true"></Label>
+                        }
+                        @if (ticket != null) {
+                            <Label textWrap="true" [text]="ticket.fullName" class="h2 strong"></Label>
+                            <Label textWrap="true" [text]="ticket.categoryName" class="h3"></Label>
+                            <Label [text]="ticket.uuid" class="h6"></Label>
+                        }
+                    </StackLayout>
+                </GridLayout>
+            } @else {
+                <Label class="icon text-center" [ngClass]="iconClass" [text]="statusIcon"></Label>
 
-            @if (!isStatusSuccess() || ticket == null) {
-                <Label [text]="message" class="h2 text-center m-t-10" textWrap="true"></Label>
+                @if (!isStatusSuccess() || ticket == null) {
+                    <Label [text]="message" class="h2 text-center m-t-10" textWrap="true"></Label>
+                    @if (ticket != null) {
+                        <StackLayout class="hr"></StackLayout>
+                    }
+                }
+
                 @if (ticket != null) {
-                    <StackLayout class="hr"></StackLayout>
+                    <Label textWrap="true" [text]="ticket.fullName" class="h2 text-center"></Label>
+                    <Label textWrap="true" [text]="ticket.categoryName" class="h2 text-center"></Label>
+                    <Label [text]="ticket.uuid" class="h6 text-center"></Label>
                 }
             }
 
-            @if (ticket != null) {
-                <Label textWrap="true" [text]="ticket.fullName" class="h2 text-center"></Label>
-                <Label textWrap="true" [text]="ticket.categoryName" class="h2 text-center"></Label>
-                <Label [text]="ticket.uuid" class="h6 text-center"></Label>
-            }
-
-            @if (hasAdditionalFields) {
-                <StackLayout class="hr" *ngIf="additionalFields.length > 0"></StackLayout>
-                <ng-container *ngFor="let field of additionalFields">
-                    <Label [text]="field.name" class="h2 m-l-10"></Label>
-                    <Label [text]="field.value" textWrap="true" class="h3 m-l-30"></Label>
-                </ng-container>
-                <StackLayout class="hr" *ngIf="additionalServicesInfo.length > 0"></StackLayout>
-                <ng-container *ngFor="let item of additionalServicesInfo">
-                    <Label [text]="item.count + ' x ' + item.name" class="h2 m-l-10"></Label>
-                    <Label [text]="field.fieldName + ': ' + field.fieldValue" class="h3 m-l-30" *ngFor="let field of item.fields"></Label>
-                </ng-container>
+            @if (details.length > 0) {
+                <StackLayout class="hr"></StackLayout>
+                <!-- the organizer chose to show these at check-in: always in full, label above, value wrapping below -->
+                <StackLayout class="ck-details">
+                    @for (detail of details; track $index) {
+                        <StackLayout class="ck-detail">
+                            @if (detail.value) {
+                                <Label class="ck-detail-name" textWrap="true" [text]="detail.name"></Label>
+                                <Label class="ck-detail-value" textWrap="true" [text]="detail.value"></Label>
+                            } @else {
+                                <!-- e.g. "1 x Lunch": the name is the information -->
+                                <Label class="ck-detail-value" textWrap="true" [text]="detail.name"></Label>
+                            }
+                        </StackLayout>
+                    }
+                </StackLayout>
             }
         </StackLayout>
     </ScrollView>
 
     @if (isStatusMustPay()) {
-        <GridLayout row="1" columns="*, *">
+        <GridLayout row="1" columns="*, *" class="payment-buttons">
             <Button col="0" class="-rounded-sm" text="Dismiss" (tap)="dismiss.emit()"></Button>
             <Button col="1" class="-rounded-sm" text="Confirm payment" (tap)="confirmPayment.emit()"></Button>
         </GridLayout>

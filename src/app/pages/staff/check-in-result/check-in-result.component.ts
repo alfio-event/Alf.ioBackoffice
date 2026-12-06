@@ -1,13 +1,14 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from "@angular/core";
+import {ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnChanges, Output, ViewChild} from "@angular/core";
+import {EventData, GridLayout, Utils, View} from "@nativescript/core";
 import {
-    AdditionalServiceInfo,
     CheckInStatus,
-    FieldValueAndDescription,
     statusDescriptions,
     SuccessStatuses,
     TicketAndCheckInResult,
     WarningStatuses
 } from "~/app/shared/scan/scan-common";
+import {CheckInDetail, checkInDetails} from "./check-in-details";
+import {ContentFit} from "~/app/scanner/logic/panel-size";
 
 /** The outcome of a check-in: status, attendee, additional info and, when needed, the payment buttons. */
 @Component({
@@ -17,13 +18,22 @@ import {
     standalone: false,
     changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class CheckInResultComponent {
+export class CheckInResultComponent implements OnChanges {
 
     @Input() result: TicketAndCheckInResult;
-    /** little room available (the panel also lists previous scans): use a smaller icon */
+    /** little height available (phones, tablets in portrait): icon on the left of the text, less padding */
     @Input() compact = false;
     @Output() confirmPayment = new EventEmitter<void>();
     @Output() dismiss = new EventEmitter<void>();
+    /** the height the result needs and the height it has (DIPs), whenever either changes */
+    @Output() fit = new EventEmitter<ContentFit>();
+
+    /** compact layout: the text didn't fit next to the centred icon, so it takes the whole width */
+    wrapText = false;
+
+    @ViewChild("viewport", {read: ElementRef}) private viewport: ElementRef<View>;
+    @ViewChild("content", {read: ElementRef}) private content: ElementRef<View>;
+    private lastFit?: ContentFit;
 
     get status(): CheckInStatus {
         return this.result?.result?.status ?? CheckInStatus.ERROR;
@@ -62,22 +72,48 @@ export class CheckInResultComponent {
     }
 
     get iconClass(): string {
-        if (this.compact) {
-            return "icon-2x";
+        return this.details.length > 0 ? "icon-3x" : "icon-4x";
+    }
+
+    /** additional fields and services, one line each */
+    details: CheckInDetail[] = [];
+
+    ngOnChanges(): void {
+        this.wrapText = false;
+        this.details = checkInDetails(this.result?.fieldsToDisplay, this.result?.additionalServices);
+    }
+
+    /** the centred header measures its text unconstrained: if icon and text are wider than the header, switch to wrapping */
+    onHeaderLayoutChanged(args: EventData): void {
+        if (this.wrapText) {
+            return;
         }
-        return this.hasAdditionalFields ? "icon-3x" : "icon-4x";
+        const header = args.object as GridLayout;
+        const icon = header.getChildAt(0);
+        const text = header.getChildAt(1);
+        if (icon == null || text == null) {
+            return;
+        }
+        const needed = icon.getMeasuredWidth() + icon.effectiveMarginRight + text.getMeasuredWidth();
+        if (needed > header.getMeasuredWidth() + 1) {
+            this.wrapText = true;
+        }
     }
 
-    get additionalServicesInfo(): Array<AdditionalServiceInfo> {
-        return this.result?.additionalServices ?? [];
-    }
-
-    get additionalFields(): Array<FieldValueAndDescription> {
-        return this.result?.fieldsToDisplay ?? [];
-    }
-
-    get hasAdditionalFields(): boolean {
-        return this.additionalServicesInfo.length > 0 || this.additionalFields.length > 0;
+    reportFit(): void {
+        const viewport = this.viewport?.nativeElement;
+        const content = this.content?.nativeElement;
+        if (viewport == null || content == null) {
+            return;
+        }
+        const fit: ContentFit = {
+            content: Utils.layout.toDeviceIndependentPixels(content.getMeasuredHeight()),
+            viewport: Utils.layout.toDeviceIndependentPixels(viewport.getMeasuredHeight()),
+        };
+        if (fit.content !== this.lastFit?.content || fit.viewport !== this.lastFit?.viewport) {
+            this.lastFit = fit;
+            this.fit.emit(fit);
+        }
     }
 
     isStatusSuccess(): boolean {

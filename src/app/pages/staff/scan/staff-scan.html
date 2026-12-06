@@ -4,7 +4,8 @@
 </ActionBar>
 
 <!-- side by side (tablet landscape): camera and panel get half the width each -->
-<scanner-layout [paused]="!state.scanning" sideBySideColumns="*, *"
+<!-- stacked (portrait): the panel grows at the camera's expense when the result doesn't fit -->
+<scanner-layout [paused]="!state.scanning" sideBySideColumns="*, *" [stackedRows]="panelSize === 'large' ? '4*, 6*' : '6*, 4*'"
                 (scanned)="onScanned($event)" (directionChange)="onDirectionChange($event)">
     <!-- current result on top, previous check-ins below: two rows, or two halves when side by side -->
     <GridLayout [rows]="expanded ? '*, *' : '*, auto'">
@@ -12,7 +13,7 @@
             @if (state.checkingIn) {
                 <ActivityIndicator busy="true" horizontalAlignment="center" verticalAlignment="center"></ActivityIndicator>
             } @else if (state.result) {
-                <check-in-result [result]="state.result" [compact]="!expanded && previous.length > 0"
+                <check-in-result [result]="state.result" [compact]="!expanded" (fit)="onResultFit($event)"
                                  (confirmPayment)="confirmPayment()" (dismiss)="dismiss()"></check-in-result>
             } @else {
                 <StackLayout class="p-20" verticalAlignment="center">
@@ -34,7 +35,8 @@
                             <Label class="scan-history-empty" textWrap="true" text="Successful check-ins will be listed here."></Label>
                         }
                         @for (entry of previous; track entry.uuid) {
-                            <GridLayout columns="*, auto" class="scan-history-entry" [ngClass]="'scan-history-' + (entry.boxColor || 'none')">
+                            <!-- the name first, at its full width; a long category is shortened with an ellipsis -->
+                            <GridLayout columns="auto, *" class="scan-history-entry" [ngClass]="'scan-history-' + (entry.boxColor || 'none')">
                                 <Label col="0" class="scan-history-name" [text]="entry.fullName"></Label>
                                 <Label col="1" class="scan-history-category" [text]="entry.categoryName"></Label>
                             </GridLayout>

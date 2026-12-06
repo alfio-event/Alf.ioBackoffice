@@ -18,6 +18,7 @@ import {
     staffPanelReducer
 } from "~/app/scanner/logic/staff-panel-state";
 import {SplitDirection} from "~/app/scanner/logic/split-direction";
+import {ContentFit, nextPanelSize, PanelSize} from "~/app/scanner/logic/panel-size";
 import {appBarClassName} from "~/app/utils/systemUtils";
 
 /** a check-in that takes longer is reported as an error, so scanning can resume */
@@ -41,6 +42,10 @@ export class StaffScanComponent implements OnInit, OnDestroy {
     expanded = false;
     /** successful check-ins before the current one */
     previous: CheckedInEntry[] = [];
+    /** stacked layout: the panel grows when the result doesn't fit */
+    panelSize: PanelSize = "normal";
+    /** height of the result area last measured with the normal panel */
+    private normalViewport?: number;
     private request?: Subscription;
 
     constructor(private route: ActivatedRoute,
@@ -70,6 +75,16 @@ export class StaffScanComponent implements OnInit, OnDestroy {
     onDirectionChange(direction: SplitDirection): void {
         this.expanded = direction === "columns";
         this.previous = previousScans(this.state, this.expanded);
+    }
+
+    onResultFit(fit: ContentFit): void {
+        if (this.expanded) {
+            return;
+        }
+        if (this.panelSize === "normal") {
+            this.normalViewport = fit.viewport;
+        }
+        this.panelSize = nextPanelSize(this.panelSize, fit, this.normalViewport);
     }
 
     onScanned(code: string): void {
@@ -112,6 +127,10 @@ export class StaffScanComponent implements OnInit, OnDestroy {
     private dispatch(event: StaffPanelEvent): void {
         this.state = staffPanelReducer(this.state, event);
         this.previous = previousScans(this.state, this.expanded);
+        if (this.state.result == null && !this.state.checkingIn) {
+            // back to the scan prompt: the camera gets its space back
+            this.panelSize = "normal";
+        }
     }
 
     protected readonly appBarClassName = appBarClassName;

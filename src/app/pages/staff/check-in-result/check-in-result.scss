@@ -103,6 +103,11 @@
 
     :host-context(.ns-light) & {
         background-color: $warning;
+        // without this the theme's default (white text on Android) applies: the must-pay buttons were unreadable
+        Button {
+            background-color: $white;
+            color: $primary !important;
+        }
     }
 }
 
@@ -135,4 +140,34 @@
     :host-context(.ns-light) & {
         color: $error;
     }
+}
+
+// -rounded-sm fixes the height at 40 with 12 of vertical padding, and on Android every button also gets
+// padding-top: 10% of the container width: in a half-width column that left no room for the descenders.
+.payment-buttons Button {
+    height: 48;
+    padding: 0 12;
+    margin: 4 6;
+}
+
+// additional fields and services: always shown in full, label above its value
+.ck-details {
+    margin-top: 4;
+}
+
+.ck-detail {
+    margin: 3 0;
+}
+
+.ck-detail-name {
+    font-size: 13;
+    opacity: 0.75;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.ck-detail-value {
+    font-size: 16;
+    font-weight: bold;
+    text-align: center;
 }

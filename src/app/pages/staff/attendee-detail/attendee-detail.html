@@ -4,22 +4,18 @@
         <Label [text]="attendee.categoryName" class="h3 text-center"></Label>
     </StackLayout>
     <GridLayout row="2" [columns]="additionalInfoColumns">
+        <!-- plain rows rather than a ListView: a few fields only, and the native iOS list
+             showed its black dark-mode background through the light sheet -->
         <ScrollView col="1">
-            <ListView [items]="additionalInfoAsList" class="list-group"
-                      [itemTemplateSelector]="templateSelector" row="1" col="1">
-                <ng-template nsTemplateKey="even" let-item="item">
-                    <GridLayout columns="*, 2*" class="list-group-item">
-                        <Label col="0" [text]="item.key"></Label>
-                        <Label col="1" [text]="item.values"></Label>
+            <StackLayout class="detail-list">
+                @for (item of additionalInfoAsList; track item.key; let odd = $odd) {
+                    <GridLayout columns="*, 2*" class="detail-row" [class.odd]="odd">
+                        <Label col="0" class="detail-key" textWrap="true" [text]="item.key"></Label>
+                        <!-- shown in full: the organizer chose to display it -->
+                        <Label col="1" class="detail-value" textWrap="true" [text]="item.values"></Label>
                     </GridLayout>
-                </ng-template>
-                <ng-template nsTemplateKey="odd" let-item="item">
-                    <GridLayout columns="*, 2*" class="list-group-item odd">
-                        <Label col="0" [text]="item.key"></Label>
-                        <Label col="1" [text]="item.values"></Label>
-                    </GridLayout>
-                </ng-template>
-            </ListView>
+                }
+            </StackLayout>
         </ScrollView>
     </GridLayout>
     <Image [src]="qrCodeUrl" class="qr-code" loadMode="async" stretch="aspectFill" row="3"></Image>
