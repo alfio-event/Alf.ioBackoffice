@@ -1,15 +1,17 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output} from "@angular/core";
-import {Application, EventData, GridLayout} from "@nativescript/core";
+import {Application, EventData, GridLayout, Page} from "@nativescript/core";
 import {hasCameraPermission, openAppSettings, requestCameraPermission} from "../camera-permission";
 import {DEFAULT_COOLDOWN_MS, QrScannerView, ScannedEventData, ScannerErrorEventData} from "../qr-scanner-view";
 import {SplitDirection, splitDirection} from "../logic/split-direction";
 import {keepScreenAwake} from "~/app/utils/screenAwake";
+import {IdleEvent, idleDeadline, idleReducer, IdleState, initialIdleState} from "../logic/idle-timeout";
 
 type PermissionState = "checking" | "granted" | "denied";
 
 /**
  * Camera (60%) and a panel (40%, the projected content), stacked in rows when the available
  * area is taller than wide and side by side otherwise (sizes adjustable with `stackedRows` / `sideBySideColumns`). Keeps the screen awake while shown.
+ * After a period in foreground without scans (see idle-timeout) `idle` is emitted, and the page is expected to leave.
  */
 @Component({
     selector: "scanner-layout",
@@ -30,6 +32,8 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     @Output() scanned = new EventEmitter<string>();
     /** "columns" when camera and panel are side by side: phones are locked to portrait, so only on tablets */
     @Output() directionChange = new EventEmitter<SplitDirection>();
+    /** no scan for a while: the page should be left. Codes read afterwards are ignored */
+    @Output() idle = new EventEmitter<void>();
 
     permission: PermissionState = "checking";
     direction: SplitDirection = "rows";
@@ -39,18 +43,31 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     frameSize = 0;
 
     private releaseScreen: () => void;
+    private idleState: IdleState = initialIdleState();
+    private idleTimer?: ReturnType<typeof setTimeout>;
 
-    constructor(private ngZone: NgZone) {
+    constructor(private ngZone: NgZone, private page: Page) {
     }
 
     ngOnInit(): void {
         this.releaseScreen = keepScreenAwake();
+        // detect foreground/background state.
+        // In background the camera is off: iOS unloads the view, the Android view pauses it on suspend
+        Application.on(Application.foregroundEvent, this.onAppForeground, this);
+        Application.on(Application.backgroundEvent, this.onAppBackground, this);
         Application.on(Application.resumeEvent, this.onAppResumed, this);
+        this.page.on(Page.navigatedToEvent, this.onPageShown, this);
+        this.page.on(Page.navigatingFromEvent, this.onPageHidden, this);
         this.checkPermission();
     }
 
     ngOnDestroy(): void {
+        Application.off(Application.foregroundEvent, this.onAppForeground, this);
+        Application.off(Application.backgroundEvent, this.onAppBackground, this);
         Application.off(Application.resumeEvent, this.onAppResumed, this);
+        this.page.off(Page.navigatedToEvent, this.onPageShown, this);
+        this.page.off(Page.navigatingFromEvent, this.onPageHidden, this);
+        clearTimeout(this.idleTimer);
         this.releaseScreen?.();
     }
 
@@ -97,6 +114,11 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     }
 
     onScanned(args: ScannedEventData): void {
+        if (this.idleState.expired) {
+            // the page is being left
+            return;
+        }
+        this.dispatchIdle({type: "scanned", at: Date.now()});
         this.scanned.emit(args.text);
     }
 
@@ -120,8 +142,49 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
         }
     }
 
+    private onAppForeground(): void {
+        this.dispatchIdle({type: "foreground", at: Date.now()});
+    }
+
+    private onAppBackground(): void {
+        this.dispatchIdle({type: "background"});
+    }
+
+    private onPageShown(): void {
+        this.dispatchIdle({type: "shown", at: Date.now()});
+    }
+
+    private onPageHidden(): void {
+        this.dispatchIdle({type: "hidden"});
+    }
+
     private checkPermission(): void {
         requestCameraPermission()
-            .then(granted => this.ngZone.run(() => this.permission = granted ? "granted" : "denied"));
+            .then(granted => this.ngZone.run(() => {
+                this.permission = granted ? "granted" : "denied";
+                this.dispatchIdle({type: "permissionAnswered", at: Date.now()});
+            }));
+    }
+
+    private dispatchIdle(event: IdleEvent): void {
+        const wasExpired = this.idleState.expired;
+        this.idleState = idleReducer(this.idleState, event);
+        this.scheduleIdleTick();
+        if (this.idleState.expired && !wasExpired) {
+            this.ngZone.run(() => this.idle.emit());
+        }
+    }
+
+    private scheduleIdleTick(): void {
+        clearTimeout(this.idleTimer);
+        this.idleTimer = undefined;
+        const deadline = idleDeadline(this.idleState);
+        if (deadline === undefined) {
+            return;
+        }
+        this.ngZone.runOutsideAngular(() => {
+            this.idleTimer = setTimeout(() => this.dispatchIdle({type: "tick", at: Date.now()}),
+                Math.max(0, deadline - Date.now()));
+        });
     }
 }

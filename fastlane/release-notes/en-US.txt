@@ -1,0 +1,5 @@
+New built-in QR scanner for faster, continuous scanning:
+- Staff: scan ticket after ticket, with the check-in result shown next to the camera and the latest check-ins listed below
+- Sponsors: scan badges one after another; every scan appears in the list, the latest one highlighted
+- Torch button, and camera and results side by side on tablets
+- To save battery, the scan page closes after 10 minutes without scans

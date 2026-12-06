@@ -6,7 +6,7 @@
 <!-- side by side (tablet landscape): camera and panel get half the width each -->
 <!-- stacked (portrait): the panel grows at the camera's expense when the result doesn't fit -->
 <scanner-layout [paused]="!state.scanning" sideBySideColumns="*, *" [stackedRows]="panelSize === 'large' ? '4*, 6*' : '6*, 4*'"
-                (scanned)="onScanned($event)" (directionChange)="onDirectionChange($event)">
+                (scanned)="onScanned($event)" (idle)="onBackTap()" (directionChange)="onDirectionChange($event)">
     <!-- current result on top, previous check-ins below: two rows, or two halves when side by side -->
     <GridLayout [rows]="expanded ? '*, *' : '*, auto'">
         <GridLayout row="0" [rowSpan]="expanded || previous.length > 0 ? 1 : 2">

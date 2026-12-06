@@ -3,7 +3,7 @@
     <NavigationButton *ifIos (tap)="onBackTap()" text="Back"></NavigationButton>
 </ActionBar>
 
-<scanner-layout [paused]="waitingForLabelLayout" (scanned)="onScanned($event)">
+<scanner-layout [paused]="waitingForLabelLayout" (scanned)="onScanned($event)" (idle)="onBackTap()">
     @if (state.latest || scans.length > 0) {
         <GridLayout rows="auto, *">
             <Label row="0" class="sponsor-scan-status" [ngClass]="'sponsor-scan-status-' + status.kind" [text]="status.text"></Label>
