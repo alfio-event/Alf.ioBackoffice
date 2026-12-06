@@ -258,7 +258,15 @@ export class SearchAttendeesComponent implements OnInit, OnDestroy, AfterViewIni
       const attendees = res.attendees;
       if (this.results.length > 0) {
         console.log('offset is', offset, 'results are', this.results.length, 'attendees to add', attendees.length);
-        this.results.splice(offset, this.results.length, ...attendees);
+        if (offset < this.results.length) {
+          // replacing rows (e.g. reload after the detail card closed): give the list a new array, so it
+          // reloads without animation. An animated delete + insert on iOS (RadListView) left an animation
+          // context behind, and the next detail card then grew from the top-left corner.
+          const merged = [...Array.from(this.results).slice(0, offset), ...attendees];
+          this.results = new ObservableArray<AttendeeSearchResult>(merged);
+        } else {
+          this.results.splice(offset, this.results.length, ...attendees);
+        }
       } else {
         this.results.push(...attendees);
       }
