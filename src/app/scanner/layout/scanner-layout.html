@@ -1,0 +1,30 @@
+<GridLayout [rows]="rows" [columns]="columns" (layoutChanged)="onRootLayoutChanged($event)">
+    <GridLayout row="0" col="0" class="scanner-camera" (layoutChanged)="onCameraAreaLayoutChanged($event)">
+        <ng-container *ngIf="permission === 'granted' && !cameraError">
+            <QrScannerView [paused]="paused" [cooldownMs]="cooldownMs" [torchOn]="torchOn"
+                           (loaded)="onScannerLoaded($event)" (scanned)="onScanned($event)" (error)="onCameraError($event)"></QrScannerView>
+            <!-- aiming hint only: codes are read anywhere in the camera area -->
+            <StackLayout class="scanner-frame" [width]="frameSize" [height]="frameSize"
+                         horizontalAlignment="center" verticalAlignment="center" isUserInteractionEnabled="false"></StackLayout>
+            <Label *ngIf="hasTorch" class="icon icon-1-5x scanner-torch" [class.scanner-torch-on]="torchOn"
+                   [text]="torchIcon" horizontalAlignment="right" verticalAlignment="top"
+                   (tap)="toggleTorch()"></Label>
+        </ng-container>
+
+        <StackLayout *ngIf="permission === 'denied'" class="scanner-message" verticalAlignment="center">
+            <Label class="text-center" textWrap="true" text="Camera access is needed to scan QR codes."></Label>
+            <Button class="-primary -rounded-sm" text="Open Settings" (tap)="openSettings()"></Button>
+        </StackLayout>
+
+        <StackLayout *ngIf="cameraError" class="scanner-message" verticalAlignment="center">
+            <Label class="text-center" textWrap="true" text="The camera could not be started."></Label>
+            <Label class="text-center" textWrap="true" [text]="cameraError"></Label>
+        </StackLayout>
+
+        <ActivityIndicator *ngIf="permission === 'checking'" busy="true"></ActivityIndicator>
+    </GridLayout>
+
+    <GridLayout [row]="panelRow" [col]="panelCol" class="scanner-panel">
+        <ng-content></ng-content>
+    </GridLayout>
+</GridLayout>

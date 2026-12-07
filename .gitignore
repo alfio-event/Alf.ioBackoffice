@@ -35,6 +35,7 @@ node_modules/
 platforms/
 tmp/
 typings/
+!src/app/scanner/typings/
 .vscode/
 .DS_Store
 buildRelease*.sh
@@ -58,3 +59,4 @@ App_Resources/Android/keys/keystore.properties
 # Ruby / Bundler
 .bundle/
 vendor/bundle/
+docs/

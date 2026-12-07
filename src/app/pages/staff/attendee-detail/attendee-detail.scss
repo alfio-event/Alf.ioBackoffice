@@ -9,8 +9,29 @@
   }
 }
 
-.odd {
+// additional info: plain rows, light in both modes like the rest of this sheet
+.detail-list,
+.detail-row {
+  background-color: $background;
+}
+
+.detail-row {
+  padding: 12 16;
+  border-bottom-width: 1;
+  border-bottom-color: #cccccc;
+}
+
+.detail-row.odd {
   background-color: lighten($grey-background, 25%);
+}
+
+.detail-key,
+.detail-value {
+  vertical-align: top;
+}
+
+.detail-value {
+  margin-left: 8;
 }
 
 .qr-code {

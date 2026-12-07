@@ -67,10 +67,6 @@ export class AttendeeDetailComponent implements OnInit, OnChanges {
     }
   }
 
-  templateSelector(attendee: AttendeeSearchResult, index: number, items: any): string {
-    return index % 2 === 0 ? 'even' : 'odd';
-  }
-
   get confirmButtonText(): string {
     if (this.checkedIn) {
       return "Revert Check-in";

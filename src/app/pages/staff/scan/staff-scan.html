@@ -1,0 +1,49 @@
+<ActionBar class="nt-action-bar" [title]="event?.name" [ngClass]="appBarClassName()">
+    <NavigationButton *ifAndroid icon="res://ic_arrow_back_white" (tap)="onBackTap()" text="Back"></NavigationButton>
+    <NavigationButton *ifIos (tap)="onBackTap()" text="Back"></NavigationButton>
+</ActionBar>
+
+<!-- side by side (tablet landscape): camera and panel get half the width each -->
+<!-- stacked (portrait): the panel grows at the camera's expense when the result doesn't fit -->
+<scanner-layout [paused]="!state.scanning" sideBySideColumns="*, *" [stackedRows]="panelSize === 'large' ? '4*, 6*' : '6*, 4*'"
+                (scanned)="onScanned($event)" (idle)="onBackTap()" (directionChange)="onDirectionChange($event)">
+    <!-- current result on top, previous check-ins below: two rows, or two halves when side by side -->
+    <GridLayout [rows]="expanded ? '*, *' : '*, auto'">
+        <GridLayout row="0" [rowSpan]="expanded || previous.length > 0 ? 1 : 2">
+            @if (state.checkingIn) {
+                <ActivityIndicator busy="true" horizontalAlignment="center" verticalAlignment="center"></ActivityIndicator>
+            } @else if (state.result) {
+                <check-in-result [result]="state.result" [compact]="!expanded" (fit)="onResultFit($event)"
+                                 (confirmPayment)="confirmPayment()" (dismiss)="dismiss()"></check-in-result>
+            } @else {
+                <StackLayout class="p-20" verticalAlignment="center">
+                    <Label class="h2 text-center" textWrap="true" text="Scan the QR code on the ticket"></Label>
+                    <Label class="body text-center" textWrap="true" text="The result appears here, then you can scan the next ticket."></Label>
+                </StackLayout>
+            }
+        </GridLayout>
+
+        <!-- side by side, the list is always there, so the result keeps its size -->
+        @if (expanded || previous.length > 0) {
+            <GridLayout row="1" rows="auto, *" class="scan-history">
+                @if (expanded) {
+                    <Label row="0" class="scan-history-title" text="Previous check-ins"></Label>
+                }
+                <ScrollView row="1" [isScrollEnabled]="expanded">
+                    <StackLayout>
+                        @if (previous.length === 0) {
+                            <Label class="scan-history-empty" textWrap="true" text="Successful check-ins will be listed here."></Label>
+                        }
+                        @for (entry of previous; track entry.uuid) {
+                            <!-- the name first, at its full width; a long category is shortened with an ellipsis -->
+                            <GridLayout columns="auto, *" class="scan-history-entry" [ngClass]="'scan-history-' + (entry.boxColor || 'none')">
+                                <Label col="0" class="scan-history-name" [text]="entry.fullName"></Label>
+                                <Label col="1" class="scan-history-category" [text]="entry.categoryName"></Label>
+                            </GridLayout>
+                        }
+                    </StackLayout>
+                </ScrollView>
+            </GridLayout>
+        }
+    </GridLayout>
+</scanner-layout>

@@ -1,9 +1,136 @@
-.input-border {
-    border-width: 1;
-    border-color: black;
+@import "../../../../variables";
+
+// Text, background and the notes field take their colours from the theme (light and dark):
+// only the interest levels and the sync state have their own.
+
+$warm: #fd7e14;
+
+.lead-content {
+    padding: 16;
 }
 
-TextView {
-    padding: 8;
+.lead-header {
+    padding-bottom: 12;
+}
+
+.lead-name {
+    font-size: 22;
+    font-weight: bold;
+}
+
+.lead-category {
+    font-size: 16;
+    margin-top: 2;
+}
+
+.lead-meta {
+    margin-top: 8;
+}
+
+.lead-code {
+    font-family: monospace;
+    font-size: 13;
+}
+
+.lead-sync {
+    font-size: 13;
+    vertical-align: center;
+}
+
+.lead-sync-done {
+    color: $success;
+}
+
+.lead-section-header {
+    margin-top: 24;
+}
+
+.lead-section-title {
+    font-size: 13;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.05;
+    margin: 24 4 8 4;
+}
+
+// inside the notes header the margin comes from the row
+.lead-section-header .lead-section-title {
+    margin: 0 4 8 4;
+}
+
+.lead-counter {
+    font-size: 13;
+    margin: 0 4 8 4;
+}
+
+// interest levels: outlined in their colour, the selected one filled
+@mixin lead-option($name, $color) {
+    .lead-option-#{$name} {
+        border-color: $color;
+
+        Label {
+            color: $color;
+        }
+    }
+
+    .lead-option-#{$name}.lead-option-selected {
+        background-color: $color;
+
+        Label {
+            color: $white;
+        }
+    }
+}
+
+.lead-option {
+    margin: 0 4;
+    padding: 12 0;
+    border-width: 1.5;
+    border-radius: 10;
+    background-color: transparent;
+}
+
+@include lead-option("cold", $alfio-primary);
+@include lead-option("warm", $warm);
+@include lead-option("hot", $error);
+
+.lead-option-icon {
+    text-align: center;
+}
+
+.lead-option-label {
+    text-align: center;
     font-size: 15;
+    font-weight: bold;
+    margin-top: 2;
+}
+
+.lead-hint {
+    font-size: 13;
+    margin: 8 4 0 4;
+}
+
+// the theme gives fields only a bottom line: a full rounded border reads better for free text.
+// The text colour stays the theme's
+.lead-notes {
+    min-height: 160;
+    margin: 0;
+    padding: 12;
+    font-size: 16;
+    border-width: 1;
+    border-radius: 10;
+    // the theme's light hint is black, like the text: it looked like a note already written.
+    // A mid grey reads as a hint on both the light and the dark background
+    placeholder-color: #8e8e93;
+
+    // the theme's dark border is near-white, much stronger than the rest of the page
+    :host-context(.ns-dark) & {
+        border-color: #48484a;
+    }
+}
+
+.lead-empty {
+    margin-top: 48;
+    text-align: center;
+    font-size: 16;
 }

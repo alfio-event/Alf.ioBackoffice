@@ -1,0 +1,173 @@
+@import "../../../../variables";
+
+:host {
+    width: 100%;
+    height: 100%;
+}
+
+
+@keyframes ease-out {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@mixin light-badge-color($name, $lightFinalColor, $textColor: $white, $buttonBackground: $white, $buttonText: $lightFinalColor, $iconColor: $textColor) {
+
+    &-#{$name}{
+        background: $lightFinalColor;
+    }
+
+    &-#{$name} Label {
+        color: $textColor;
+    }
+
+    &-#{$name} Label.icon {
+        color: $iconColor;
+    }
+
+    // separators follow the text colour, the theme's one is meant for a neutral background
+    &-#{$name} .hr {
+        border-color: rgba($textColor, 0.5);
+    }
+
+    &-#{$name} Button {
+        color: $buttonText;
+        background-color: $buttonBackground;
+    }
+}
+
+@mixin dark-badge-color($name, $darkFinalColor, $textColor: $background-dark, $buttonBackground: $background-dark, $buttonText: $darkFinalColor, $iconColor: $textColor) {
+
+    :host-context(.ns-dark) &-#{$name} Label {
+        color: $textColor;
+    }
+
+    :host-context(.ns-dark) &-#{$name} .hr {
+        border-color: rgba($textColor, 0.5);
+    }
+
+    :host-context(.ns-dark) &-#{$name} Button {
+        color: $buttonText;
+        background-color: $buttonBackground;
+    }
+
+    :host-context(.ns-dark) &-#{$name} {
+        background: $darkFinalColor;
+    }
+}
+
+.ck {
+    //light
+    @include light-badge-color('primary', $alfio-primary);
+    @include light-badge-color('success', $success);
+    @include light-badge-color('danger', $error);
+    @include light-badge-color('warning', $warning, $primary, $white, $primary);
+    @include light-badge-color('purple', $alfio-purple);
+    @include light-badge-color('info', $info);
+    @include light-badge-color('dark', $background-dark);
+    @include light-badge-color('light', $white, $primary, $primary);
+    @include light-badge-color('secondary', $grey-background, $primary, $primary);
+    @include light-badge-color('none', $white, $primary, $success, $white, $success);
+
+    //dark
+    @include dark-badge-color('primary', $alfio-primary-dark, $white, $white);
+    @include dark-badge-color('success', $success-dark, $white, $white);
+    @include dark-badge-color('danger', $error-dark, $white, $white);
+    @include dark-badge-color('warning', $warning-dark);
+    @include light-badge-color('purple', $alfio-purple-dark, $white, $white);
+    @include dark-badge-color('info', $info-dark, $white, $white, $background-dark);
+    @include dark-badge-color('light', $white);
+    @include dark-badge-color('dark', $background-dark, $white, $white, $background-dark);
+    @include dark-badge-color('secondary', $grey-background);
+    @include dark-badge-color('none', $background-dark, $white, $success-dark, $white, $success-dark);
+
+    &-animate {
+        animation-name: ease-out;
+        animation-duration: 0.3;
+        animation-timing-function: ease-out;
+        animation-fill-mode: forwards;
+    }
+}
+
+.bg-warning {
+    :host-context(.ns-dark) & {
+        background-color: $warning-dark;
+        Button {
+            background-color: $white;
+            color: $background-dark !important;
+        }
+        Label {
+            color: $background-dark !important;
+        }
+    }
+
+    :host-context(.ns-light) & {
+        background-color: $warning;
+        // without this the theme's default (white text on Android) applies: the must-pay buttons were unreadable
+        Button {
+            background-color: $white;
+            color: $primary !important;
+        }
+    }
+}
+
+.bg-danger Label {
+    color: $white !important;
+}
+
+.bg-danger .hr {
+    border-color: rgba($white, 0.6);
+}
+
+// same colour as the warning text, in light and dark mode
+.bg-warning .hr {
+    :host-context(.ns-dark) & {
+        border-color: rgba($background-dark, 0.5);
+    }
+
+    :host-context(.ns-light) & {
+        border-color: rgba($primary, 0.5);
+    }
+}
+
+.bg-danger Button {
+    background-color: $white;
+
+    :host-context(.ns-dark) & {
+        color: $error-dark;
+    }
+
+    :host-context(.ns-light) & {
+        color: $error;
+    }
+}
+
+// -rounded-sm fixes the height at 40 with 12 of vertical padding, and on Android every button also gets
+// padding-top: 10% of the container width: in a half-width column that left no room for the descenders.
+.payment-buttons Button {
+    height: 48;
+    padding: 0 12;
+    margin: 4 6;
+}
+
+// additional fields and services: always shown in full, label above its value
+.ck-details {
+    margin-top: 4;
+}
+
+.ck-detail {
+    margin: 3 0;
+}
+
+.ck-detail-name {
+    font-size: 13;
+    opacity: 0.75;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.ck-detail-value {
+    font-size: 16;
+    font-weight: bold;
+    text-align: center;
+}

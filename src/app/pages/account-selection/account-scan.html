@@ -1,0 +1,9 @@
+<scanner-layout (scanned)="onScanned($event)" (idle)="close()">
+    <GridLayout rows="*, auto" class="account-scan-panel">
+        <StackLayout row="0" verticalAlignment="center">
+            <Label class="h2 text-center" textWrap="true" text="Scan the account QR code"></Label>
+            <Label *ngIf="error" class="text-center text-danger account-scan-error" textWrap="true" [text]="error"></Label>
+        </StackLayout>
+        <Button row="1" class="-primary -rounded-sm" text="Close" (tap)="close()"></Button>
+    </GridLayout>
+</scanner-layout>

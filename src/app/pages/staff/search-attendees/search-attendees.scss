@@ -1,21 +1,30 @@
 @import "@/variables";
 
+// .ns-dark is set on the app's root view, not on these elements: match it as an ancestor
+// (`&.ns-dark` never matched, so the bars stayed near-white in dark mode)
+
 .attendee-detail {
   border-left-color: $background-dark;
   border-left-width: 1;
+
+  :host-context(.ns-dark) & {
+    border-left-color: #6c757d;
+  }
 }
 
 .search-bar, .recap-bar {
   background-color: lighten($grey-background, 25%);
-  &.ns-dark {
+  font-size: 14;
+
+  :host-context(.ns-dark) & {
     background-color: $background-dark;
   }
-  font-size: 14;
 }
 
 .selected {
   background-color: $success;
-  &.ns-dark {
+
+  :host-context(.ns-dark) & {
     background-color: $success-dark;
   }
 }

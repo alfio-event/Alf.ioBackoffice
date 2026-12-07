@@ -1,22 +1,52 @@
-<ActionBar class="nt-action-bar" title="Edit Details" [ngClass]="appBarClassName()">
-    <NavigationButton *ifAndroid icon="res://ic_arrow_back_white" (tap)="onBackTap()" text="Scan"></NavigationButton>
-    <NavigationButton *ifIos (tap)="onBackTap()" text="Scan"></NavigationButton>
+<ActionBar class="nt-action-bar" title="Lead" [ngClass]="appBarClassName()">
+    <NavigationButton *ifAndroid icon="res://ic_arrow_back_white" (tap)="onBackTap()" text="Back"></NavigationButton>
+    <NavigationButton *ifIos (tap)="onBackTap()" text="Back"></NavigationButton>
 </ActionBar>
 
-<GridLayout rows="auto, 1, *" columns="16,*,16">
-    <sponsor-scan-badge row="0" col="1" [item]="scan" [showArrow]="false"></sponsor-scan-badge>
-    <StackLayout row="1" col="1" class="hr-light"></StackLayout>
-    <ScrollView row="2" col="1" tkExampleTitle tkToggleNavButton>
-        <RadDataForm [source]="scan" class="fill-bg" (loaded)="dataFormLoaded($event)" [metadata]="metadata">
-            <TKPropertyGroup tkDataFormGroups name="Edit Information" hidden="false">
-                <TKDataFormStackLayout tkPropertyGroupLayout></TKDataFormStackLayout>
-                <TKEntityProperty tkPropertyGroupProperties name="leadStatus" index="0">
-                    <TKPropertyEditor tkEntityPropertyEditor type="Picker"></TKPropertyEditor>
-                </TKEntityProperty>
-                <TKEntityProperty tkPropertyGroupProperties name="notes" index="1">
-                    <TKPropertyEditor tkEntityPropertyEditor type="MultilineText"></TKPropertyEditor>
-                </TKEntityProperty>
-            </TKPropertyGroup>
-        </RadDataForm>
-    </ScrollView>
-</GridLayout>
+<!-- colours come from the theme, as on the other pages; fill-bg is the app's page background
+     (white, and in dark mode black on iOS, charcoal on Android) -->
+<ScrollView class="fill-bg">
+    <StackLayout class="lead-content">
+        @if (scan) {
+            <!-- who -->
+            <StackLayout class="lead-header">
+                <Label class="lead-name" textWrap="true" [text]="fullName"></Label>
+                @if (category) {
+                    <Label class="lead-category text-muted" textWrap="true" [text]="category"></Label>
+                }
+                <GridLayout columns="auto, *" class="lead-meta">
+                    <Label col="0" class="lead-code text-muted" [text]="shortCode"></Label>
+                    <Label col="1" class="lead-sync" [ngClass]="syncClass" [text]="syncText" horizontalAlignment="right"></Label>
+                </GridLayout>
+            </StackLayout>
+            <StackLayout class="hr"></StackLayout>
+
+            <!-- interest: one tap, the selected level filled with its colour -->
+            <Label class="lead-section-title text-muted" text="Interest"></Label>
+            <GridLayout columns="*, *, *" class="lead-options">
+                @for (option of leadOptions; track option.status; let i = $index) {
+                    <StackLayout [col]="i" [ngClass]="optionClass(option)" (tap)="selectLeadStatus(option.status)"
+                                 accessible="true" accessibilityRole="button"
+                                 [accessibilityLabel]="option.label + (option.status === scan.leadStatus ? ', selected' : '')">
+                        <Label class="icon lead-option-icon" [text]="option.icon"></Label>
+                        <Label class="lead-option-label" [text]="option.label"></Label>
+                    </StackLayout>
+                }
+            </GridLayout>
+            @if (selectedOption) {
+                <Label class="lead-hint text-muted" [text]="selectedOption.description"></Label>
+            }
+
+            <!-- notes -->
+            <GridLayout columns="*, auto" class="lead-section-header">
+                <Label col="0" class="lead-section-title text-muted" text="Notes"></Label>
+                <Label col="1" class="lead-counter text-muted" [text]="charCount + ' / ' + maxChars"></Label>
+            </GridLayout>
+            <TextView class="lead-notes" hint="Topics discussed, follow-up actions…"
+                      [ngModel]="scan.notes" (ngModelChange)="onNotesChange($event)" [maxLength]="maxChars" (loaded)="onNotesLoaded($event)"></TextView>
+            <Label class="lead-hint text-muted" textWrap="true" text="Changes are saved when you go back."></Label>
+        } @else if (!isLoading) {
+            <Label class="lead-empty text-muted" textWrap="true" text="This scan could not be found."></Label>
+        }
+    </StackLayout>
+</ScrollView>

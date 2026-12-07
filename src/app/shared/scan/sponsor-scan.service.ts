@@ -1,3 +1,4 @@
+import {isTemporaryTicket, TEMPORARY_TICKET_ID} from "./sponsor-scan-display";
 import {Injectable} from "@angular/core";
 
 import {
@@ -29,6 +30,12 @@ export class SponsorScanService  {
   private timeoutIds: {[eventKey: string]: number} = {};
 
   constructor(private http: HttpClient, private storage: StorageService) {
+  }
+
+  /** The label layout saved by the last successful loadLabelLayout, if any. */
+  public savedLabelLayout(eventKey: string, account: Account): LabelLayout | null {
+      const json = this.storage.getOrDefault('ALFIO_LABEL_LAYOUT_' + eventKey + account.getKey());
+      return json != null ? JSON.parse(json) as LabelLayout : null;
   }
 
   public loadLabelLayout(eventKey: string, account: Account): Observable<LabelLayout> {
@@ -287,7 +294,6 @@ export class SponsorScanService  {
       return EMPTY;
     }
 
-    private static TEMPORARY_TICKET_ID = Number.MIN_VALUE;
     private static getTemporaryTicket(code: string, labelLayout?: LabelLayout): Ticket | null {
       if (labelLayout?.qrCode?.additionalInfo != null) {
         let additionalInfo = labelLayout.qrCode.additionalInfo;
@@ -297,7 +303,7 @@ export class SponsorScanService  {
         const parts = code.split(labelLayout.qrCode.infoSeparator);
         if (firstNameIndex > 0 && lastNameIndex > 0 && parts.length > Math.max(firstNameIndex, lastNameIndex)) {
           return {
-            id: SponsorScanService.TEMPORARY_TICKET_ID,
+            id: TEMPORARY_TICKET_ID,
             uuid: '',
             status: '',
             categoryName: '',
@@ -311,7 +317,7 @@ export class SponsorScanService  {
     }
 
     public static isNotTemporary(ticket?: Ticket) {
-        return ticket != null && ticket.id !== SponsorScanService.TEMPORARY_TICKET_ID;
+        return ticket != null && !isTemporaryTicket(ticket);
     }
 
 

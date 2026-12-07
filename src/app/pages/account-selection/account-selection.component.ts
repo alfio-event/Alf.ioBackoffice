@@ -1,11 +1,9 @@
-import {ChangeDetectionStrategy, Component, Inject, NgZone, OnInit} from "@angular/core";
-import {DEVICE, RouterExtensions} from "@nativescript/angular";
-import {Account, AccountResponse, Maybe, Nothing, ScannedAccount, Some} from "../../shared/account/account";
+import {ChangeDetectionStrategy, Component, Inject, NgZone, OnInit, ViewContainerRef} from "@angular/core";
+import {DEVICE, ModalDialogService, RouterExtensions} from "@nativescript/angular";
+import {Account, AccountResponse, ScannedAccount} from "../../shared/account/account";
 import {AccountService} from "../../shared/account/account.service";
-import {isDefined, isUndefined} from "@nativescript/core/utils/types";
-import {BarcodeScanner, ScanResult} from "@nstudio/nativescript-barcodescanner";
 import {FeedbackService} from "../../shared/notification/feedback.service";
-import {defaultScanOptions, scanWithOrientationFix} from "~/app/utils/barcodescanner";
+import {AccountScanComponent} from "./account-scan.component";
 import {ItemEventData, ObservableArray, Page} from "@nativescript/core";
 import {OrientationService} from "~/app/shared/orientation.service";
 import {Subscription} from "rxjs";
@@ -18,6 +16,7 @@ import {appBarClassName} from "~/app/utils/systemUtils";
     styleUrls: ["./account-selection.scss"],
     standalone: false,
     changeDetection: ChangeDetectionStrategy.Eager,
+    providers: [ModalDialogService],
 })
 export class AccountSelectionComponent implements OnInit {
     accounts: ObservableArray<Account> = new ObservableArray<Account>();
@@ -28,7 +27,8 @@ export class AccountSelectionComponent implements OnInit {
 
     constructor(private accountService: AccountService,
         private routerExtensions: RouterExtensions,
-        private barcodeScanner: BarcodeScanner,
+        private modalService: ModalDialogService,
+        private vcRef: ViewContainerRef,
         private ngZone: NgZone,
         private feedbackService: FeedbackService,
         private orientationService: OrientationService,
@@ -63,28 +63,20 @@ export class AccountSelectionComponent implements OnInit {
         return this.accounts.length > 0;
     }
 
-    onScanResult(result: ScanResult): void {
-        let maybeScannedAccount = this.parseScannedAccount([result.text]);
-        if (maybeScannedAccount.isPresent()) {
-            let account = maybeScannedAccount.value;
-            this.accountService.notifyAccountScan(account);
-            this.barcodeScanner.stop().then((() => this.registerNewAccount(account)));
-        } else {
-            this.feedbackService.error('Invalid QR-Code. Please retry.');
-        }
-    }
-
     requestQrScan(): void {
         if (this.editModeEnabled) {
             return;
         }
-        let scanOptions = defaultScanOptions();
-        scanWithOrientationFix(this.barcodeScanner, scanOptions)
-            .then(result => this.onScanResult(result), (error) => {
-                console.log("No scan: " + error);
-                this.isLoading = false;
-            });
-
+        this.modalService.showModal(AccountScanComponent, {
+            viewContainerRef: this.vcRef,
+            fullscreen: true,
+            cancelable: true,
+        }).then((account: ScannedAccount) => {
+            if (account) {
+                this.accountService.notifyAccountScan(account);
+                this.registerNewAccount(account);
+            }
+        });
     }
 
     refreshAccounts(args: {object: {refreshing: boolean}}): void {
@@ -120,20 +112,6 @@ export class AccountSelectionComponent implements OnInit {
             console.log("error", e);
             this.feedbackService.error('Cannot register a new Account. Please re-scan the QR-Code(s).');
             this.isLoading = false;
-        }
-    }
-
-    private parseScannedAccount(qrCodeParts: Array<string>): Maybe<ScannedAccount> {
-        if (qrCodeParts.length >= 1 && qrCodeParts.every(v => v && v.length > 0)) {
-            try {
-                let scanResult = JSON.parse(qrCodeParts.join(""));
-                if (isUndefined(scanResult.baseUrl) || [scanResult.username, scanResult.apiKey].every(isUndefined) || (isDefined(scanResult.username) && !isDefined(scanResult.password))) {
-                    return new Nothing<ScannedAccount>();
-                }
-                return new Some<ScannedAccount>(new ScannedAccount(scanResult.baseUrl, scanResult.username, scanResult.password, scanResult.apiKey, scanResult.eventName, scanResult.configurationUrl));
-            } catch (e) {
-                return new Nothing<ScannedAccount>();
-            }
         }
     }
 

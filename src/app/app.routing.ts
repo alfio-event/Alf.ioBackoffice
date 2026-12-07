@@ -4,15 +4,19 @@ import { SponsorEventDetailComponent } from "./pages/sponsor/event-detail/event-
 import { StaffEventDetailComponent } from "./pages/staff/event-detail/event-detail.component";
 import { AttendeeDetailComponent } from "./pages/sponsor/attendee-detail/attendee-detail.component";
 import { SearchAttendeesComponent } from "./pages/staff/search-attendees/search-attendees.component";
+import { StaffScanComponent } from "./pages/staff/scan/staff-scan.component";
+import { SponsorScanComponent } from "./pages/sponsor/scan/sponsor-scan.component";
 
 
 export const routes = [
   { path: "", component: AccountSelectionComponent },
   { path: "manage-account/:accountId", component: AccountManageComponent },
   { path: "event-detail/:accountId/SPONSOR/:eventId", component: SponsorEventDetailComponent },
+  { path: "event-detail/:accountId/SPONSOR/:eventId/scan", component: SponsorScanComponent },
   { path: "attendee-detail/:accountId/:eventId/:code", component: AttendeeDetailComponent },
   { path: "event-detail/:accountId/STAFF/:eventId", component: StaffEventDetailComponent },
-  { path: "event-detail/:accountId/STAFF/:eventId/search", component: SearchAttendeesComponent }
+  { path: "event-detail/:accountId/STAFF/:eventId/search", component: SearchAttendeesComponent },
+  { path: "event-detail/:accountId/STAFF/:eventId/scan", component: StaffScanComponent }
 ];
 
 export const navigatableComponents = [
@@ -21,5 +25,7 @@ export const navigatableComponents = [
   SponsorEventDetailComponent,
   StaffEventDetailComponent,
   AttendeeDetailComponent,
-  SearchAttendeesComponent
+  SearchAttendeesComponent,
+  StaffScanComponent,
+  SponsorScanComponent
 ];

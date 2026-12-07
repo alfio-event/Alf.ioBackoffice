@@ -3,6 +3,8 @@
 // Uncomment to add recyclerview-v7 dependency
 dependencies {
     implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+    // QR scanner (src/app/scanner)
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
 }
 
 def keystorePropertiesFile = rootProject.file("../../App_Resources/Android/keys/keystore.properties")
@@ -32,6 +34,8 @@ android {
 android {
   compileSdk 36
   defaultConfig {
+    // zxing-android-embedded 4.x requires API 24
+    minSdkVersion 24
     targetSdkVersion 36
     generatedDensities = []
     applicationId = "alfio.scan"

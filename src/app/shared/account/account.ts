@@ -185,3 +185,26 @@ export class Some<X> implements Maybe<X> {
 export function supportsAttendeesSearch(event: EventConfiguration): boolean {
     return event.apiVersion >= 204;
 }
+
+/**
+ * Reads the content of an account QR code: a JSON object with `baseUrl` and either `apiKey`
+ * or `username` and `password`.
+ */
+export function parseScannedAccount(text: string): Maybe<ScannedAccount> {
+    if (!text) {
+        return new Nothing<ScannedAccount>();
+    }
+    try {
+        const scanResult = JSON.parse(text);
+        const isUndefined = (value: any) => typeof value === "undefined";
+        if (isUndefined(scanResult.baseUrl)
+            || [scanResult.username, scanResult.apiKey].every(isUndefined)
+            || (!isUndefined(scanResult.username) && isUndefined(scanResult.password))) {
+            return new Nothing<ScannedAccount>();
+        }
+        return new Some<ScannedAccount>(new ScannedAccount(scanResult.baseUrl, scanResult.username, scanResult.password,
+            scanResult.apiKey, scanResult.eventName, scanResult.configurationUrl));
+    } catch (e) {
+        return new Nothing<ScannedAccount>();
+    }
+}

@@ -4,51 +4,18 @@
     <ActionItem icon="res://outline_search_white_24" *ngIf="supervisor" (tap)="search()" ios.systemIcon="12" ios.position="right" text="Search" android.position="actionBarIfRoom"></ActionItem>
 </ActionBar>
 
-<GridLayout rows="auto, 1, *, 16" columns="16, *, 16" [class.bg-danger]="!isLoading && status && isStatusError()" [class.bg-warning]="!isLoading && status && (isStatusMustPay() || isStatusWarning())">
-    @if (displayCheckInStats) {
+<GridLayout rows="auto, 1, *, 16" columns="16, *, 16">
+    @if (!isLoading) {
         <checkin-stats row="0" col="0" colSpan="3" [account]="account" [event]="event" ></checkin-stats>
         <StackLayout row="1" col="0" colSpan="3" class="hr"></StackLayout>
-    }
-    <GridLayout row="2" col="1" [rows]="resultRows" [ngClass]="notificationBoxClass" class="m-t-15">
-        <StackLayout row="0" orientation="vertical" verticalAlignment="center" *ngIf="!isLoading">
-            <ng-container *ngIf="!status" (tap)="scan()">
+        <GridLayout row="2" col="1" rows="*, 70" class="m-t-15">
+            <StackLayout row="0" orientation="vertical" verticalAlignment="center" (tap)="scan()">
                 <Image [src]="account.url + event.imageUrl" class="m-10 m-b-0" loadMode="async" stretch="aspectFit" height="100"></Image>
                 <Label text="Start scanning!" class="text-center label font-weight-bold h2"></Label>
-                <Label textWrap="true" text="Tap the button below to init the check-in process. Scan the QR-Code on the tickets and wait for the result." class="body text-center"></Label>
-            </ng-container>
-            <ng-container *ngIf="status" class="p-l-16 p-r-16">
-                <Label class="icon text-center" [ngClass]="{'icon-3x': hasAdditionalFields, 'icon-4x': !hasAdditionalFields}" [text]="getStatusIcon()"></Label>
-
-                @if (!isStatusSuccess() || ticket == null) {
-                    <Label [text]="message" class="h2 text-center m-t-10" textWrap="true"></Label>
-                    @if (ticket != null) {
-                        <StackLayout class="hr"></StackLayout>
-                    }
-                }
-
-                @if (ticket != null) {
-                    <Label textWrap="true" [text]="ticket.fullName" class="h2 text-center"></Label>
-                    <Label textWrap="true" [text]="ticket.categoryName" class="h2 text-center"></Label>
-                    <Label text="{{ticket.uuid}}" class="h6 text-center"></Label>
-                }
-
-            </ng-container>
-        </StackLayout>
-        <StackLayout row="1" *ngIf="!isLoading && hasAdditionalFields" orientation="vertical" verticalAlignment="center">
-            <StackLayout class="hr" *ngIf="additionalFields.length > 0"></StackLayout>
-            <ng-container *ngFor="let field of additionalFields">
-                <Label [text]="field.name" class="h2 m-l-10"></Label>
-                <Label [text]="field.value" textWrap="true" class="h3 m-l-30"></Label>
-            </ng-container>
-            <StackLayout class="hr" *ngIf="additionalServicesInfo.length > 0"></StackLayout>
-            <ng-container *ngFor="let item of additionalServicesInfo">
-                <Label [text]="item.count + ' x ' + item.name" class="h2 m-l-10"></Label>
-                <Label [text]="field.fieldName + ': ' + field.fieldValue" class="h3 m-l-30" *ngFor="let field of item.fields"></Label>
-            </ng-container>
-        </StackLayout>
-        <Button class="-rounded-sm" row="2" *ngIf="!isLoading"
-                [class.-primary]="!status"
-                (tap)="onPrimaryButtonTap()" [text]="getPrimaryButtonText()"></Button>
-    </GridLayout>
+                <Label textWrap="true" text="Tap the button below to open the scanner. Each ticket is checked in as soon as its QR-Code is scanned." class="body text-center"></Label>
+            </StackLayout>
+            <Button class="-primary -rounded-sm" row="1" (tap)="scan()" text="Scan Attendees"></Button>
+        </GridLayout>
+    }
     <ActivityIndicator [busy]="isLoading" [visibility]="isLoading ? 'visible' : 'collapse'" row="2" col="1" horizontalAlignment="center" verticalAlignment="center"></ActivityIndicator>
 </GridLayout>

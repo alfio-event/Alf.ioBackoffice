@@ -1,20 +1,17 @@
-import {defaultScanOptions, scanWithOrientationFix} from '~/app/utils/barcodescanner';
-import {LabelLayout, ScanResult, SponsorScan} from '~/app/shared/scan/sponsor-scan';
+import {SponsorScan} from '~/app/shared/scan/sponsor-scan';
 import {ChangeDetectionStrategy, Component, ElementRef, Injectable, NgZone, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {ActivatedRoute, Params} from "@angular/router";
 import {ListViewComponent, RouterExtensions} from "@nativescript/angular";
 import {AccountService} from "~/app/shared/account/account.service";
 import {SponsorScanService} from "~/app/shared/scan/sponsor-scan.service";
-import {Account, AdditionalButton, EventConfiguration, supportsAttendeesSearch} from "~/app/shared/account/account";
+import {Account, AdditionalButton, EventConfiguration} from "~/app/shared/account/account";
 import * as Email from "@nativescript/email";
-import {BarcodeScanner} from "@nstudio/nativescript-barcodescanner";
 import {encodeBase64} from '~/app/utils/network-util';
-import {VibrateService} from '~/app/shared/notification/vibrate.service';
 import {FeedbackService} from '~/app/shared/notification/feedback.service';
 import {Observable, Subject} from 'rxjs';
 import {timeout} from 'rxjs/operators';
 import {Application} from "@nativescript/core/application";
-import {ItemEventData, ListView, ObservableArray, TapGestureEventData} from '@nativescript/core';
+import {ItemEventData, ListView, ObservableArray, Page, TapGestureEventData} from '@nativescript/core';
 import {openUrl} from "@nativescript/core/utils";
 import {appBarClassName, logIfDevMode} from "~/app/utils/systemUtils";
 import {PullToRefresh} from "@nativescript-community/ui-pulltorefresh";
@@ -35,15 +32,13 @@ export class SponsorEventDetailComponent implements OnInit, OnDestroy {
     private dataReceived = new Subject<Date>();
     @ViewChild("scanList", { static: false })
     private scanView: ElementRef<ListView>;
-    private labelLayout?: LabelLayout = null;
 
     constructor(private route: ActivatedRoute,
                 private routerExtensions: RouterExtensions,
                 private accountService: AccountService,
-                private barcodeScanner: BarcodeScanner,
+                private page: Page,
                 private sponsorScanService: SponsorScanService,
                 private ngZone: NgZone,
-                private vibrateService: VibrateService,
                 private feedbackService: FeedbackService) {
     }
 
@@ -52,6 +47,8 @@ export class SponsorEventDetailComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        // back from the scan page: on Android the list may not show the new scans otherwise
+        this.page.on(Page.navigatedToEvent, this.forceRefreshList, this);
         this.route.params.subscribe((params: Params) => {
             logIfDevMode("params", params['accountId'], params['eventId']);
             let id = params['accountId'];
@@ -69,15 +66,12 @@ export class SponsorEventDetailComponent implements OnInit, OnDestroy {
                 if (list) {
                     this.scans.push(...list);
                 }
-                if (supportsAttendeesSearch(this.event)) {
-                  this.sponsorScanService.loadLabelLayout(eventId, account)
-                    .subscribe(labelLayout => this.labelLayout = labelLayout);
-                }
             });
         });
     }
 
     ngOnDestroy(): void {
+        this.page.off(Page.navigatedToEvent, this.forceRefreshList, this);
         if (this.event && this.event.key) {
             this.sponsorScanService.destroyForEvent(this.event.key);
             this.sponsorScanService.persistPendingScans(this.event.key, this.account);
@@ -85,43 +79,7 @@ export class SponsorEventDetailComponent implements OnInit, OnDestroy {
     }
 
     requestQrScan(): void {
-        let scanOptions = defaultScanOptions();
-        scanOptions.continuousScanCallback = (res) => setTimeout(() => {
-            const cleanCode = SponsorEventDetailComponent.cleanScan(res.text, this.labelLayout);
-            console.log("scanned", res.text, 'clean', cleanCode);
-            let result = this.sponsorScanService.scan(this.event.key, this.account, cleanCode, res.text, this.labelLayout);
-            console.log('scan result is OK:', result === ScanResult.OK);
-            switch (result) {
-                case ScanResult.OK: {
-                    logIfDevMode('OK, vibrate');
-                    this.vibrateService.success();
-                    logIfDevMode('OK, show feedback');
-                    this.feedbackService.success('Scan successful!');
-                    break;
-                }
-                case ScanResult.DUPLICATE: {
-                    this.vibrateService.warning();
-                    this.feedbackService.warning('Already scanned');
-                    break;
-                }
-                case ScanResult.INVALID: {
-                    this.vibrateService.error();
-                    this.feedbackService.error('Invalid code');
-                    break;
-                }
-            }
-        }, 10);
-        scanOptions.reportDuplicates = true;
-        scanOptions.closeCallback = () => this.forceRefreshList();
-
-        scanWithOrientationFix(this.barcodeScanner, scanOptions)
-            .then(() => {
-                    console.log("barcode scanner exited");
-                    this.forceRefreshList();
-                }, (error) => {
-                    console.log("No scan: " + error);
-                    this.forceRefreshList();
-                });
+        this.routerExtensions.navigate(['/event-detail/', this.account.getKey(), "SPONSOR", this.event.key, 'scan']);
     }
 
     private forceRefreshList(): void {
@@ -195,7 +153,8 @@ export class SponsorEventDetailComponent implements OnInit, OnDestroy {
                 }),
                 error: () => this.ngZone.run(() => {
                     pullToRefresh.refreshing = false;
-                    if (this.scanView.nativeElement?.ios) {
+                    // the template has no #scanList: scanView is undefined
+                    if (this.scanView?.nativeElement?.ios) {
                         this.scanView.nativeElement.scrollToIndex(0);
                     }
                 })
@@ -213,13 +172,6 @@ export class SponsorEventDetailComponent implements OnInit, OnDestroy {
         return additionalButtons[0];
       }
       return null;
-    }
-
-    private static cleanScan(code: string, labelLayout?: LabelLayout): string {
-      if (labelLayout?.qrCode?.infoSeparator != null) {
-        return code.split(labelLayout.qrCode.infoSeparator)[0];
-      }
-      return code;
     }
 
   additionalButtonTap($event: TapGestureEventData) {

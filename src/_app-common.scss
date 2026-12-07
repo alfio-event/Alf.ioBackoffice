@@ -94,3 +94,26 @@
   color: $white;
   background-color: $warning-dark;
 }
+// The orange theme lightens the bar colour for the dark-mode action bar text, which compiles to an
+// out-of-range colour (hsl lightness above 100%) that is rendered pink: keep it white, as in light mode.
+.ns-dark ActionBar,
+.ns-dark .nt-action-bar,
+.ns-dark ActionBar Label,
+.ns-dark ActionBar Button,
+.ns-dark ActionBar .nt-action-bar__item,
+.ns-dark .nt-action-bar Label,
+.ns-dark .nt-action-bar Button,
+.ns-dark .nt-action-bar .nt-action-bar__item,
+.ns-dark ActionBar Label:active,
+.ns-dark ActionBar Button:active,
+.ns-dark .nt-action-bar Label:active,
+.ns-dark .nt-action-bar Button:active,
+.ns-dark .nt-action-bar .nt-action-bar__item:active,
+.ns-dark ActionBar Label.-active,
+.ns-dark ActionBar Button.-active,
+.ns-dark ActionBar .nt-action-bar__item.-active,
+.ns-dark .nt-action-bar Label.-active,
+.ns-dark .nt-action-bar Button.-active,
+.ns-dark .nt-action-bar .nt-action-bar__item.-active {
+  color: $white;
+}

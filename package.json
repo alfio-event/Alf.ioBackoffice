@@ -1,10 +1,15 @@
 {
   "name": "alf.io-app",
-  "version": "1.9.6",
+  "version": "1.10.0",
   "description": "Alf.io Scan is the application used by event organizers to validate attendees tickets and also for letting sponsors collect contacts.",
   "license": "Apache-2",
   "readme": "Alf.io",
   "repository": "https://github.com/alfio-event/Alf.ioBackoffice",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.spec.json"
+  },
   "dependencies": {
     "@angular/animations": "~22.0.0",
     "@angular/common": "~22.0.0",
@@ -21,11 +26,9 @@
     "@nativescript/iqkeyboardmanager": "^2.1.1",
     "@nativescript/secure-storage": "4.0.1",
     "@nativescript/theme": "~3.1.0",
-    "@nstudio/nativescript-barcodescanner": "~5.0.1",
     "@valor/nativescript-feedback": "2.0.2",
     "nativescript-insomnia": "~2.0.0",
     "nativescript-taptic-engine": "^2.1.0",
-    "nativescript-ui-dataform": "~15.2.0",
     "nativescript-ui-listview": "~15.2.3",
     "nativescript-vibrate": "~4.0.1",
     "reflect-metadata": "~0.1.12",
@@ -40,8 +43,9 @@
     "@nativescript/types": "~9.1.0",
     "@nativescript/webpack": "~5.0.12",
     "@ngtools/webpack": "~22.0.0",
-    "sass": "~1.49.9",
-    "typescript": "~6.0.0"
+    "sass": "~1.78.0",
+    "typescript": "~6.0.0",
+    "vitest": "^3.2.7"
   },
   "main": "./src/main.ts"
 }
