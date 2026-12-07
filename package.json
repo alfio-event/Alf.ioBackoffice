@@ -45,7 +45,7 @@
     "@ngtools/webpack": "~22.0.0",
     "sass": "~1.78.0",
     "typescript": "~6.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "main": "./src/main.ts"
 }
