@@ -20,7 +20,6 @@ import { FeedbackService } from './shared/notification/feedback.service';
 import { IfAndroidDirective, IfIosDirective } from './utils/if-platform.directive';
 import { SponsorModule } from './shared/scan/sponsor.module';
 import { SponsorScanBadgeComponent } from './pages/sponsor-scan-badge/sponsor-scan-badge.component';
-import { NativeScriptUIDataFormModule } from "nativescript-ui-dataform/angular";
 import { OrientationService } from './shared/orientation.service';
 import { SearchAttendeesResultComponent } from './pages/staff/search-attendees/search-attendees-result.component';
 import { AttendeeDetailComponent } from "~/app/pages/staff/attendee-detail/attendee-detail.component";
@@ -42,7 +41,6 @@ registerElement("PullToRefresh", () => PullToRefresh);
         NativeScriptAnimationsModule,
         NativeScriptHttpClientModule,
         NativeScriptUIListViewModule,
-        NativeScriptUIDataFormModule,
         AccountModule,
         StatisticsModule,
         StorageModule,

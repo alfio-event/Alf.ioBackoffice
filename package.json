@@ -29,7 +29,6 @@
     "@valor/nativescript-feedback": "2.0.2",
     "nativescript-insomnia": "~2.0.0",
     "nativescript-taptic-engine": "^2.1.0",
-    "nativescript-ui-dataform": "~15.2.0",
     "nativescript-ui-listview": "~15.2.3",
     "nativescript-vibrate": "~4.0.1",
     "reflect-metadata": "~0.1.12",

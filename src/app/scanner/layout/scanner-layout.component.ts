@@ -10,7 +10,7 @@ type PermissionState = "checking" | "granted" | "denied";
 
 /**
  * Camera (60%) and a panel (40%, the projected content), stacked in rows when the available
- * area is taller than wide and side by side otherwise (sizes adjustable with `stackedRows` / `sideBySideColumns`). Keeps the screen awake while shown.
+ * area is taller than wide and side by side otherwise (sizes adjustable with `stackedRows` / `sideBySideColumns`). Keeps the screen awake while the page is shown.
  * After a period in foreground without scans (see idle-timeout) `idle` is emitted, and the page is expected to leave.
  */
 @Component({
@@ -42,7 +42,8 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     cameraError?: string;
     frameSize = 0;
 
-    private releaseScreen: () => void;
+    /** set while the screen is kept awake: only while the page is shown */
+    private releaseScreen?: () => void;
     private idleState: IdleState = initialIdleState();
     private idleTimer?: ReturnType<typeof setTimeout>;
 
@@ -50,7 +51,7 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.releaseScreen = keepScreenAwake();
+        this.holdScreen();
         // detect foreground/background state.
         // In background the camera is off: iOS unloads the view, the Android view pauses it on suspend
         Application.on(Application.foregroundEvent, this.onAppForeground, this);
@@ -68,7 +69,7 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
         this.page.off(Page.navigatedToEvent, this.onPageShown, this);
         this.page.off(Page.navigatingFromEvent, this.onPageHidden, this);
         clearTimeout(this.idleTimer);
-        this.releaseScreen?.();
+        this.releaseHeldScreen();
     }
 
     get rows(): string {
@@ -151,11 +152,25 @@ export class ScannerLayoutComponent implements OnInit, OnDestroy {
     }
 
     private onPageShown(): void {
+        this.holdScreen();
         this.dispatchIdle({type: "shown", at: Date.now()});
     }
 
     private onPageHidden(): void {
+        // a page opened from this one (e.g. attendee detail) decides for itself
+        this.releaseHeldScreen();
         this.dispatchIdle({type: "hidden"});
+    }
+
+    private holdScreen(): void {
+        if (!this.releaseScreen) {
+            this.releaseScreen = keepScreenAwake();
+        }
+    }
+
+    private releaseHeldScreen(): void {
+        this.releaseScreen?.();
+        this.releaseScreen = undefined;
     }
 
     private checkPermission(): void {

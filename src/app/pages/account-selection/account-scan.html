@@ -1,4 +1,4 @@
-<scanner-layout (scanned)="onScanned($event)">
+<scanner-layout (scanned)="onScanned($event)" (idle)="close()">
     <GridLayout rows="*, auto" class="account-scan-panel">
         <StackLayout row="0" verticalAlignment="center">
             <Label class="h2 text-center" textWrap="true" text="Scan the account QR code"></Label>

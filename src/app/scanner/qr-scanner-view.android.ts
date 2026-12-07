@@ -82,6 +82,10 @@ export class QrScannerView extends QrScannerViewBase {
 
     /** called by the decoder callback */
     codeRead(text: string): void {
+        // a decode in progress when the camera was paused may still deliver its result
+        if (!this.cameraActive) {
+            return;
+        }
         this.onCodeRead(text);
     }
 

@@ -10,6 +10,13 @@ export class QrScannerView extends QrScannerViewBase {
     private delegate: MetadataDelegate;
     private orientationObserver: any;
     private sessionStartedObserver: any;
+    private sessionErrorObserver: any;
+    /**
+     * Starts and stops the session one after the other, off the main thread (startRunning blocks until
+     * the camera is ready). A stop queued while a start is in progress runs after it, so the camera is
+     * never left on, and a stop never completes after a later start.
+     */
+    private sessionQueue: NSOperationQueue;
 
     createNativeView(): CameraPreviewView {
         return CameraPreviewView.new() as CameraPreviewView;
@@ -52,11 +59,20 @@ export class QrScannerView extends QrScannerViewBase {
         previewLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
         this.nativeViewProtected.setPreviewLayer(previewLayer);
         this.session = session;
+        this.sessionQueue = NSOperationQueue.new();
+        this.sessionQueue.maxConcurrentOperationCount = 1;
+        this.sessionQueue.qualityOfService = NSQualityOfService.UserInitiated;
 
         // the torch goes off with the camera: switch it back on when the session (re)starts
         this.sessionStartedObserver = NSNotificationCenter.defaultCenter.addObserverForNameObjectQueueUsingBlock(
             AVCaptureSessionDidStartRunningNotification, session, NSOperationQueue.mainQueue,
             () => this.applyTorch(this.torchOn));
+        // e.g. the camera fails to start: show the error instead of a frozen preview
+        this.sessionErrorObserver = NSNotificationCenter.defaultCenter.addObserverForNameObjectQueueUsingBlock(
+            AVCaptureSessionRuntimeErrorNotification, session, NSOperationQueue.mainQueue, notification => {
+                const error = notification.userInfo?.objectForKey(AVCaptureSessionErrorKey) as NSError;
+                this.onError(error?.localizedDescription ?? "the camera stopped");
+            });
 
         // a 180° rotation (e.g. landscape left → right) doesn't change the size, so layoutSubviews
         // isn't called: follow the device orientation too. The scene updates its orientation
@@ -69,15 +85,18 @@ export class QrScannerView extends QrScannerViewBase {
     }
 
     disposeNativeView(): void {
-        for (const observer of [this.orientationObserver, this.sessionStartedObserver]) {
+        for (const observer of [this.orientationObserver, this.sessionStartedObserver, this.sessionErrorObserver]) {
             if (observer) {
                 NSNotificationCenter.defaultCenter.removeObserver(observer);
             }
         }
         this.orientationObserver = null;
         this.sessionStartedObserver = null;
+        this.sessionErrorObserver = null;
+        // the queued stop keeps a reference to the session
         this.stopSession();
         this.session = null;
+        this.sessionQueue = null;
         this.device = null;
         this.delegate = null;
         super.disposeNativeView();
@@ -86,9 +105,8 @@ export class QrScannerView extends QrScannerViewBase {
     onLoaded(): void {
         super.onLoaded();
         // the session is interrupted and resumed by iOS when the app goes to background and back
-        // startRunning blocks until the camera is ready: keep it off the main thread
-        // (it does nothing if the session is already running)
-        this.session?.performSelectorInBackgroundWithObject("startRunning", null);
+        // (startRunning does nothing if the session is already running)
+        this.enqueue("startRunning");
     }
 
     onUnloaded(): void {
@@ -113,20 +131,35 @@ export class QrScannerView extends QrScannerViewBase {
         if (!this.hasTorch() || !this.session?.running) {
             return;
         }
+        const mode = on ? AVCaptureTorchMode.On : AVCaptureTorchMode.Off;
+        if (!this.device.isTorchModeSupported(mode)) {
+            return;
+        }
+        let locked = false;
         try {
-            this.device.lockForConfiguration();
-            this.device.torchMode = on ? AVCaptureTorchMode.On : AVCaptureTorchMode.Off;
-            this.device.unlockForConfiguration();
+            locked = this.device.lockForConfiguration();
+            if (locked) {
+                this.device.torchMode = mode;
+            }
         } catch (e) {
             console.log("cannot change the torch", e);
+        } finally {
+            if (locked) {
+                this.device.unlockForConfiguration();
+            }
         }
     }
 
     private stopSession(): void {
-        // synchronous on purpose: a stop running in the background could complete after
-        // the next startRunning and leave the camera off. Stopping is quick.
-        if (this.session?.running) {
-            this.session.stopRunning();
+        // not conditional on session.running: a start may still be in progress (stopRunning does nothing
+        // if the session isn't running)
+        this.enqueue("stopRunning");
+    }
+
+    private enqueue(selector: "startRunning" | "stopRunning"): void {
+        if (this.session && this.sessionQueue) {
+            // a native operation: no JavaScript runs on the queue's thread
+            this.sessionQueue.addOperation(NSInvocationOperation.alloc().initWithTargetSelectorObject(this.session, selector, null));
         }
     }
 }
