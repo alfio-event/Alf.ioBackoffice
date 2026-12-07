@@ -5,6 +5,7 @@ import {EventData, isIOS, Page, TextView} from '@nativescript/core';
 import {SponsorScanService} from '~/app/shared/scan/sponsor-scan.service';
 import {AccountService} from '~/app/shared/account/account.service';
 import {LeadStatus, ScanStatus, SponsorScan} from '~/app/shared/scan/sponsor-scan';
+import {isTemporaryTicket, scanDisplayCode, scanDisplayName} from '~/app/shared/scan/sponsor-scan-display';
 import {appBarClassName} from "~/app/utils/systemUtils";
 
 interface LeadOption {
@@ -36,8 +37,11 @@ export class AttendeeDetailComponent implements OnInit, OnDestroy {
     isLoading = true;
     scan?: SponsorScan;
     private eventId: string;
-    private initialNotes = "";
-    private initialLeadStatus?: LeadStatus;
+    /**
+     * the user changed something: then the scan is queued for upload on exit even if the values are back to the
+     * initial ones, since a background upload may have sent an intermediate value meanwhile
+     */
+    private edited = false;
 
     constructor(private sponsorScanService: SponsorScanService,
                 private route: ActivatedRoute,
@@ -53,8 +57,6 @@ export class AttendeeDetailComponent implements OnInit, OnDestroy {
         if (this.accountService.findAccountById(params['accountId']).isPresent()) {
             // the service's own object: edits apply to the stored scan, update() schedules the upload
             this.scan = this.sponsorScanService.loadInitial(this.eventId).find(s => s.code === params['code']);
-            this.initialNotes = this.scan?.notes ?? "";
-            this.initialLeadStatus = this.scan?.leadStatus;
         }
         this.isLoading = false;
     }
@@ -64,16 +66,15 @@ export class AttendeeDetailComponent implements OnInit, OnDestroy {
     }
 
     get fullName(): string {
-        return this.hasTicket ? this.scan.ticket.fullName : "Synchronizing…";
+        return scanDisplayName(this.scan);
     }
 
     get category(): string | undefined {
-        return this.hasTicket ? this.scan.ticket.categoryName : undefined;
+        return isTemporaryTicket(this.scan.ticket) ? undefined : this.scan.ticket?.categoryName;
     }
 
     get shortCode(): string {
-        const uuid = this.hasTicket ? this.scan.ticket.uuid : this.scan.code;
-        return uuid.slice(0, 8).toUpperCase();
+        return scanDisplayCode(this.scan);
     }
 
     get syncText(): string {
@@ -118,15 +119,25 @@ export class AttendeeDetailComponent implements OnInit, OnDestroy {
     }
 
     selectLeadStatus(status: LeadStatus): void {
-        this.scan.leadStatus = status;
+        if (status !== this.scan.leadStatus) {
+            this.scan.leadStatus = status;
+            this.edited = true;
+        }
+    }
+
+    /**
+     * ngModelChange. Also emitted for the saved notes when they are shown (setting the view's text notifies
+     * a text change): only a value different from the current notes is an edit.
+     */
+    onNotesChange(notes: string): void {
+        if ((notes ?? "") !== (this.scan.notes ?? "")) {
+            this.scan.notes = notes;
+            this.edited = true;
+        }
     }
 
     onBackTap(): void {
         this.routerExtensions.back();
-    }
-
-    private get hasTicket(): boolean {
-        return this.scan.ticket != null && SponsorScanService.isNotTemporary(this.scan.ticket);
     }
 
     /**
@@ -157,11 +168,10 @@ export class AttendeeDetailComponent implements OnInit, OnDestroy {
         if (this.scan == null) {
             return;
         }
-        // update() marks the scan for upload again: only when something changed
-        if ((this.scan.notes ?? "") !== this.initialNotes || this.scan.leadStatus !== this.initialLeadStatus) {
+        // update() marks the scan for upload again: only when the user changed something
+        if (this.edited) {
             this.sponsorScanService.update(this.eventId, this.scan);
-            this.initialNotes = this.scan.notes ?? "";
-            this.initialLeadStatus = this.scan.leadStatus;
+            this.edited = false;
         }
     }
 

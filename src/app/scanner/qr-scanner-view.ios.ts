@@ -17,6 +17,11 @@ export class QrScannerView extends QrScannerViewBase {
      * never left on, and a stop never completes after a later start.
      */
     private sessionQueue: NSOperationQueue;
+    /**
+     * between onLoaded and onUnloaded: the queued stop may run a little after the view is unloaded,
+     * and codes read meanwhile must not be reported
+     */
+    private active = false;
 
     createNativeView(): CameraPreviewView {
         return CameraPreviewView.new() as CameraPreviewView;
@@ -106,10 +111,12 @@ export class QrScannerView extends QrScannerViewBase {
         super.onLoaded();
         // the session is interrupted and resumed by iOS when the app goes to background and back
         // (startRunning does nothing if the session is already running)
+        this.active = true;
         this.enqueue("startRunning");
     }
 
     onUnloaded(): void {
+        this.active = false;
         this.stopSession();
         super.onUnloaded();
     }
@@ -124,6 +131,9 @@ export class QrScannerView extends QrScannerViewBase {
 
     /** called by the metadata delegate */
     codeRead(text: string): void {
+        if (!this.active) {
+            return;
+        }
         this.onCodeRead(text);
     }
 

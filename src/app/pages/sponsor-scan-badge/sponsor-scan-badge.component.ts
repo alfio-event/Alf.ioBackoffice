@@ -1,7 +1,7 @@
 import { SponsorScan, ScanStatus, LeadStatus } from "~/app/shared/scan/sponsor-scan";
 import { ChangeDetectionStrategy, Component, Input, OnInit } from "@angular/core";
 import { Ticket } from "~/app/shared/scan/scan-common";
-import {SponsorScanService} from "~/app/shared/scan/sponsor-scan.service";
+import {scanDisplayCode, scanDisplayName} from "~/app/shared/scan/sponsor-scan-display";
 
 @Component({
     selector: "sponsor-scan-badge",
@@ -43,19 +43,11 @@ export class SponsorScanBadgeComponent implements OnInit {
     }
 
     get ticketFullName(): string {
-        if (this.item.ticket == null) {
-            return "Synchronizing...";
-        }
-        return this.item.ticket.fullName;
+        return scanDisplayName(this.item);
     }
 
     get ticketUuid(): string {
-        if (this.item.ticket == null) {
-            return this.item.code;
-        } else if (SponsorScanService.isNotTemporary(this.item.ticket)) {
-            return this.item.ticket.uuid.slice(0, 8).toUpperCase();
-        }
-        return "Synchronizing..."
+        return scanDisplayCode(this.item);
     }
 
     get commentText(): string {

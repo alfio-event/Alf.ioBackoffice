@@ -153,7 +153,8 @@ export class SponsorEventDetailComponent implements OnInit, OnDestroy {
                 }),
                 error: () => this.ngZone.run(() => {
                     pullToRefresh.refreshing = false;
-                    if (this.scanView.nativeElement?.ios) {
+                    // the template has no #scanList: scanView is undefined
+                    if (this.scanView?.nativeElement?.ios) {
                         this.scanView.nativeElement.scrollToIndex(0);
                     }
                 })

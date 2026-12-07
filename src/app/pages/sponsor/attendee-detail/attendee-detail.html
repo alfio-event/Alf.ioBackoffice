@@ -43,7 +43,7 @@
                 <Label col="1" class="lead-counter text-muted" [text]="charCount + ' / ' + maxChars"></Label>
             </GridLayout>
             <TextView class="lead-notes" hint="Topics discussed, follow-up actions…"
-                      [(ngModel)]="scan.notes" [maxLength]="maxChars" (loaded)="onNotesLoaded($event)"></TextView>
+                      [ngModel]="scan.notes" (ngModelChange)="onNotesChange($event)" [maxLength]="maxChars" (loaded)="onNotesLoaded($event)"></TextView>
             <Label class="lead-hint text-muted" textWrap="true" text="Changes are saved when you go back."></Label>
         } @else if (!isLoading) {
             <Label class="lead-empty text-muted" textWrap="true" text="This scan could not be found."></Label>
